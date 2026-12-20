@@ -13,7 +13,7 @@ On your local machine (the cloud onboarding interface does not provide web previ
 
 ```sh
 cp .env.example .env  # only if you do not already have .env
-# Edit .env: MTUNIFI_INFORM_URL=http://controller:8080/inform
+# Edit .env: SWITCHBRIDGE_INFORM_URL=http://controller:8080/inform
 docker compose -f docker-compose.yml -f compose.lab.yml up -d controller
 docker compose -f docker-compose.yml -f compose.lab.yml logs -f controller
 ```
@@ -29,7 +29,7 @@ Then start the emulator on the same Compose network:
 ```sh
 docker compose -f docker-compose.yml -f compose.lab.yml up -d --build emulator
 docker compose -f docker-compose.yml -f compose.lab.yml logs -f emulator
-docker compose -f docker-compose.yml -f compose.lab.yml exec emulator mtunifi diagnose
+docker compose -f docker-compose.yml -f compose.lab.yml exec emulator switchbridge diagnose
 ```
 
 In the controller Devices view, look for the new synthetic MAC/hostname. If listed,
@@ -54,18 +54,18 @@ only this disposable lab's controller data and emulator identity.
 
 ## Existing authorized isolated controller
 
-Set MTUNIFI_INFORM_URL to its reachable HTTP(S) `/inform` endpoint. Port 8080 is normally
+Set SWITCHBRIDGE_INFORM_URL to its reachable HTTP(S) `/inform` endpoint. Port 8080 is normally
 the device inform service; 8443 is normally controller UI, not the inform endpoint.
 Use a separate state volume for each controller and each synthetic device.
-MTUNIFI_DEVICE_IP must be a controller-reachable address of the emulator host, not
+SWITCHBRIDGE_DEVICE_IP must be a controller-reachable address of the emulator host, not
 the documentation address 192.0.2.10. Outbound-only adoption may not require this
 address to accept connections, but inbound SSH adoption is not implemented.
 
 ```sh
-export MTUNIFI_INFORM_URL=http://YOUR-LAB-CONTROLLER:8080/inform
-export MTUNIFI_STATE_DIR=/path/to/dedicated-private-lab-state
-export MTUNIFI_DEVICE_IP=YOUR-EMULATOR-IP
-uv run --frozen mtunifi run
+export SWITCHBRIDGE_INFORM_URL=http://YOUR-LAB-CONTROLLER:8080/inform
+export SWITCHBRIDGE_STATE_DIR=/path/to/dedicated-private-lab-state
+export SWITCHBRIDGE_DEVICE_IP=YOUR-EMULATOR-IP
+uv run --frozen switchbridge run
 ```
 
 Use a writable directory owned by the runtime user; Docker named volumes initialize
@@ -74,7 +74,7 @@ with UID 10001. Avoid using the same state directory for concurrent processes.
 Optional real-controller test (explicitly creates/uses a synthetic device in the lab):
 
 ```sh
-MTUNIFI_ALLOW_CONTROLLER_TEST=yes uv run --frozen --extra dev pytest -q -s -m controller
+SWITCHBRIDGE_ALLOW_CONTROLLER_TEST=yes uv run --frozen --extra dev pytest -q -s -m controller
 ```
 
 It requires the exported URL and state directory above. A pass means only a valid
@@ -97,7 +97,7 @@ mean that the key, state permissions or physical router are broken. Restore the
 RouterOS override and original target; never edit `identity.json` to bypass binding.
 
 For simultaneous RB US8 + UGW3 (including recovery after deleting the original US8),
-use [the dual-role migration](gateway-wan.md#run-us8-and-ugw3-together). It resets
+use [the dual-role migration](mikrotik/gateway-wan.md#run-us8-and-ugw3-together). It resets
 only the old US8 volume and preserves the gateway's key.
 
 For **RouterOS US8 with the M5 CRS service**, from `deploy/lab`:
@@ -183,7 +183,7 @@ phase, cipher, default flag and key-presence flag. No key or raw payload is logg
   forged firmware upgrades. Record the blocker and obtain an authorized switch trace.
 - State belongs to another URL: stop and select a separate directory/volume; do not
   bypass this check by editing the stored key or MAC.
-- Unknown messages: metadata is logged, payloads remain redacted even with MTUNIFI_TRACE=true.
+- Unknown messages: metadata is logged, payloads remain redacted even with SWITCHBRIDGE_TRACE=true.
   Collect safe field names/types manually from private lab traces when needed.
 
 Network: emulator needs outbound TCP to the configured inform endpoint and normal

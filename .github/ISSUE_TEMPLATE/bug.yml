@@ -1,0 +1,25 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes: {label: SwitchBridge version, placeholder: "1.0.0 (shown in the web manager header)"}
+    validations: {required: true}
+  - type: input
+    id: switch
+    attributes: {label: Vendor, model and firmware, placeholder: "Hikvision DS-3E1526P-EI V3.0.5 build 231208"}
+    validations: {required: true}
+  - type: input
+    id: unifi
+    attributes: {label: UniFi console and Network version, placeholder: "UniFi Express, Network 9.x"}
+  - type: textarea
+    id: what
+    attributes: {label: What happened and what you expected}
+    validations: {required: true}
+  - type: textarea
+    id: logs
+    attributes:
+      label: Activity / logs
+      description: From the device Activity tab or `docker compose logs`. Remove serial numbers, MACs and IPs you do not want public. Never paste passwords or adoption keys.
+      render: text

@@ -3,8 +3,8 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from mtunifi.config import Settings
-from mtunifi.main import main
+from switchbridge.core.config import Settings
+from switchbridge.main import main
 
 
 @pytest.mark.parametrize(
@@ -22,14 +22,14 @@ def test_reject_unsafe_urls(url):
 
 
 def test_diagnostics_and_read_only_health(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("MTUNIFI_STATE_DIR", str(tmp_path))
-    monkeypatch.setattr("sys.argv", ["mtunifi", "health"])
+    monkeypatch.setenv("SWITCHBRIDGE_STATE_DIR", str(tmp_path))
+    monkeypatch.setattr("sys.argv", ["switchbridge", "health"])
     assert main() == 2
     assert not list(tmp_path.iterdir())
-    monkeypatch.setattr("sys.argv", ["mtunifi", "init"])
+    monkeypatch.setattr("sys.argv", ["switchbridge", "init"])
     assert main() == 0
     capsys.readouterr()
-    monkeypatch.setattr("sys.argv", ["mtunifi", "diagnose"])
+    monkeypatch.setattr("sys.argv", ["switchbridge", "diagnose"])
     assert main() == 0
     public = json.loads(capsys.readouterr().out)
     assert public["synthetic_ports"] == 8
@@ -41,9 +41,9 @@ def test_validate_scenario_is_offline_and_does_not_create_identity(tmp_path, mon
     from pathlib import Path
 
     scenario = Path(__file__).resolve().parents[2] / "examples/synthetic-switch.json"
-    monkeypatch.setenv("MTUNIFI_STATE_DIR", str(tmp_path / "unused"))
-    monkeypatch.setenv("MTUNIFI_SYNTHETIC_FILE", str(scenario))
-    monkeypatch.setattr("sys.argv", ["mtunifi", "validate-scenario"])
+    monkeypatch.setenv("SWITCHBRIDGE_STATE_DIR", str(tmp_path / "unused"))
+    monkeypatch.setenv("SWITCHBRIDGE_SYNTHETIC_FILE", str(scenario))
+    monkeypatch.setattr("sys.argv", ["switchbridge", "validate-scenario"])
     assert main() == 0
     assert json.loads(capsys.readouterr().out) == {
         "valid": True,
@@ -59,9 +59,9 @@ def test_invalid_initial_scenario_does_not_create_identity_or_echo_values(
 ):
     scenario = tmp_path / "bad.json"
     scenario.write_text('{"DO-NOT-ECHO-AS-KEY":"DO-NOT-ECHO"}')
-    monkeypatch.setenv("MTUNIFI_STATE_DIR", str(tmp_path / "unused"))
-    monkeypatch.setenv("MTUNIFI_SYNTHETIC_FILE", str(scenario))
-    monkeypatch.setattr("sys.argv", ["mtunifi", "run"])
+    monkeypatch.setenv("SWITCHBRIDGE_STATE_DIR", str(tmp_path / "unused"))
+    monkeypatch.setenv("SWITCHBRIDGE_SYNTHETIC_FILE", str(scenario))
+    monkeypatch.setattr("sys.argv", ["switchbridge", "run"])
     assert main() == 2
     output = capsys.readouterr().err
     assert "DO-NOT-ECHO" not in output

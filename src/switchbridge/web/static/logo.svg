@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="SwitchBridge">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f6bff"/>
+      <stop offset="1" stop-color="#00b3a4"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#g)"/>
+  <!-- bridge arch -->
+  <path d="M22 74 C 40 38, 88 38, 106 74" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M44 56 V74 M64 49 V74 M84 56 V74" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+  <!-- two switches -->
+  <rect x="14" y="74" width="40" height="24" rx="6" fill="#fff"/>
+  <rect x="74" y="74" width="40" height="24" rx="6" fill="#fff"/>
+  <g fill="#1f6bff">
+    <rect x="20" y="82" width="6" height="8" rx="1.5"/><rect x="29" y="82" width="6" height="8" rx="1.5"/><rect x="38" y="82" width="6" height="8" rx="1.5"/>
+  </g>
+  <g fill="#00b3a4">
+    <rect x="80" y="82" width="6" height="8" rx="1.5"/><rect x="89" y="82" width="6" height="8" rx="1.5"/><rect x="98" y="82" width="6" height="8" rx="1.5"/>
+  </g>
+</svg>

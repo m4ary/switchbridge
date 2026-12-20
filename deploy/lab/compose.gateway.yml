@@ -3,10 +3,10 @@
 services:
   emulator:
     environment:
-      MTUNIFI_PROFILE: ugw3-experimental
-      MTUNIFI_HOSTNAME: ${MTUNIFI_GATEWAY_HOSTNAME:-mtunifi-rb760-ugw3}
-      MTUNIFI_ROUTEROS_WAN_INTERFACE: ${MTUNIFI_ROUTEROS_WAN_INTERFACE:-ether1}
-      MTUNIFI_ROUTEROS_MAP_FILE: ""
+      SWITCHBRIDGE_PROFILE: ugw3-experimental
+      SWITCHBRIDGE_HOSTNAME: ${SWITCHBRIDGE_GATEWAY_HOSTNAME:-switchbridge-rb760-ugw3}
+      SWITCHBRIDGE_ROUTEROS_WAN_INTERFACE: ${SWITCHBRIDGE_ROUTEROS_WAN_INTERFACE:-ether1}
+      SWITCHBRIDGE_ROUTEROS_MAP_FILE: ""
     volumes:
       - rb760-gateway-state:/state
 

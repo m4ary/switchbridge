@@ -1,0 +1,33 @@
+# SwitchBridge web manager: add switches, run their UniFi emulators, watch adoption.
+# Open http://<host>:8099 and sign in with the password printed by:
+#   docker compose -f compose.web.yml exec web cat /data/web-password
+services:
+  web:
+    image: ghcr.io/m4ary/switchbridge:1
+    build: .
+    command: ["web"]
+    environment:
+      SWITCHBRIDGE_WEB_DATA: /data
+      SWITCHBRIDGE_WEB_PORT: "8099"
+    # Host networking: LAN discovery (SADP multicast, UniFi broadcast) cannot leave a
+    # bridged Docker network. The UI listens on port 8099 of the host.
+    network_mode: host
+    volumes:
+      - data:/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8099/')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+volumes:
+  data:

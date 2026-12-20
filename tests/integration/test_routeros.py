@@ -8,11 +8,11 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from mtunifi.emulator import Emulator
-from mtunifi.protocol import BOOTSTRAP_KEY, decode, encode
-from mtunifi.routeros import RouterOSSource
-from mtunifi.routeros_api import RouterOSError
-from mtunifi.storage import Store
+from switchbridge.core.emulator import Emulator
+from switchbridge.core.protocol import BOOTSTRAP_KEY, decode, encode
+from switchbridge.core.storage import Store
+from switchbridge.vendors.mikrotik.api import RouterOSError
+from switchbridge.vendors.mikrotik.source import RouterOSSource
 
 KEY = bytes.fromhex("1234567890abcdef1234567890abcdef")
 
@@ -193,11 +193,11 @@ async def test_probe_cli_connection_refused_has_target_stage_and_no_secret(route
     env = os.environ.copy()
     for name, value in settings.model_dump(mode="json").items():
         if value is not None:
-            env["MTUNIFI_" + name.upper()] = str(value)
+            env["SWITCHBRIDGE_" + name.upper()] = str(value)
     process = await asyncio.create_subprocess_exec(
         sys.executable,
         "-m",
-        "mtunifi.main",
+        "switchbridge.main",
         "probe-routeros",
         env=env,
         stdout=asyncio.subprocess.PIPE,
@@ -208,7 +208,7 @@ async def test_probe_cli_connection_refused_has_target_stage_and_no_secret(route
     assert process.returncode == 2 and not stdout
     assert error["reason"] == "RouterOS connection-refused" and error["stage"] == "connect"
     assert error["errno"] is not None
-    assert error["routeros_target"] == {
+    assert error["source_target"] == {
         "host": "127.0.0.1",
         "port": settings.routeros_port,
         "tls": False,
@@ -261,11 +261,11 @@ async def test_probe_cli_has_no_controller_request_identity_or_secret_output(
     env = os.environ.copy()
     for name, value in settings.model_dump(mode="json").items():
         if value is not None:
-            env["MTUNIFI_" + name.upper()] = str(value)
+            env["SWITCHBRIDGE_" + name.upper()] = str(value)
     process = await asyncio.create_subprocess_exec(
         sys.executable,
         "-m",
-        "mtunifi.main",
+        "switchbridge.main",
         "probe-routeros",
         env=env,
         stdout=asyncio.subprocess.PIPE,
@@ -281,7 +281,7 @@ async def test_probe_cli_has_no_controller_request_identity_or_secret_output(
 async def test_unavailable_or_old_routeros_data_makes_health_fail(
     routeros_peer, tmp_path, monkeypatch, capsys
 ):
-    from mtunifi.main import main
+    from switchbridge.main import main
 
     peer = await routeros_peer()
     settings = peer.settings(state_dir=tmp_path / "state")
@@ -295,15 +295,15 @@ async def test_unavailable_or_old_routeros_data_makes_health_fail(
     store.save_telemetry(source.last_summary)
     for name, value in settings.model_dump(mode="json").items():
         if value is not None:
-            monkeypatch.setenv("MTUNIFI_" + name.upper(), str(value))
-    monkeypatch.setattr("sys.argv", ["mtunifi", "health"])
+            monkeypatch.setenv("SWITCHBRIDGE_" + name.upper(), str(value))
+    monkeypatch.setattr("sys.argv", ["switchbridge", "health"])
     assert main() == 0
     stale = source.last_summary | {"observed_at": time.time() - 1000}
     store.save_telemetry(stale)
     assert main() == 1
     store.save_telemetry(source.last_summary | {"status": "unavailable"})
     assert main() == 1
-    monkeypatch.setattr("sys.argv", ["mtunifi", "diagnose"])
+    monkeypatch.setattr("sys.argv", ["switchbridge", "diagnose"])
     assert main() == 0
     report = json.loads(capsys.readouterr().out)
     assert report["discovered_ports"] == 6 and report["synthetic_ports"] == 0

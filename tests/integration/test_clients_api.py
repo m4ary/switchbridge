@@ -5,10 +5,10 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from mtunifi.emulator import Emulator
-from mtunifi.protocol import BOOTSTRAP_KEY, decode, encode
-from mtunifi.routeros import RouterOSSource
-from mtunifi.storage import Store
+from switchbridge.core.emulator import Emulator
+from switchbridge.core.protocol import BOOTSTRAP_KEY, decode, encode
+from switchbridge.core.storage import Store
+from switchbridge.vendors.mikrotik.source import RouterOSSource
 
 A = "00:11:22:33:44:55"
 B = "02:ab:00:00:00:02"
@@ -24,7 +24,8 @@ async def test_live_clients_move_expire_fdb_gap_recover_keep_gcm_adoption(
     state = store.load_or_create()
     tick = [100]
     monkeypatch.setattr(
-        "mtunifi.emulator.time", SimpleNamespace(monotonic=lambda: tick[0], time=time.time)
+        "switchbridge.core.emulator.time",
+        SimpleNamespace(monotonic=lambda: tick[0], time=time.time),
     )
     original = peer.tables
     phase = ["initial"]
@@ -131,7 +132,7 @@ async def test_broken_optional_stream_stops_poll_and_invalidates_tracking(router
     source = RouterOSSource(peer.settings(routeros_poll_interval=5))
     await source.collect(100, "")
     peer.drop = "/ip/arp/print"
-    from mtunifi.routeros_api import RouterOSError
+    from switchbridge.vendors.mikrotik.api import RouterOSError
 
     with pytest.raises(RouterOSError, match="connection-closed"):
         await source.collect(106, "")
@@ -193,7 +194,7 @@ async def test_native_api_vlan_aware_same_mac_is_scoped_to_two_vlan_interfaces(
 
 
 async def test_oversized_fdb_is_not_silently_reported_as_complete(routeros_peer, monkeypatch):
-    from mtunifi.routeros_api import MAX_ROWS, RouterOSError
+    from switchbridge.vendors.mikrotik.api import MAX_ROWS, RouterOSError
 
     peer = await routeros_peer()
     original = peer.tables

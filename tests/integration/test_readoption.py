@@ -4,10 +4,10 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from mtunifi.config import Settings
-from mtunifi.emulator import Emulator
-from mtunifi.protocol import BOOTSTRAP_KEY, decode, encode
-from mtunifi.storage import Store
+from switchbridge.core.config import Settings
+from switchbridge.core.emulator import Emulator
+from switchbridge.core.protocol import BOOTSTRAP_KEY, decode, encode
+from switchbridge.core.storage import Store
 
 KEY = bytes.fromhex("1234567890abcdef1234567890abcdef")
 
@@ -39,7 +39,7 @@ async def test_http_400_never_clears_key_and_explicit_reset_resumes_discovery(tm
     requests = [
         json.loads(record.message)
         for record in caplog.records
-        if record.name == "mtunifi" and json.loads(record.message)["event"] == "inform_request"
+        if record.name == "switchbridge" and json.loads(record.message)["event"] == "inform_request"
     ]
     assert requests[0]["controller_url"] == Settings().inform_url
     assert requests[0]["has_private_key"] is True and requests[0]["default"] is False
@@ -80,7 +80,7 @@ async def test_valid_private_reset_is_persisted_but_wrong_key_cannot_reset(tmp_p
 def test_reset_command_preserves_identity_and_telemetry_and_needs_exclusive_lock(
     tmp_path, monkeypatch, capsys
 ):
-    from mtunifi.main import main
+    from switchbridge.main import main
 
     store = Store(tmp_path)
     state = store.load_or_create()
@@ -89,8 +89,8 @@ def test_reset_command_preserves_identity_and_telemetry_and_needs_exclusive_lock
     state.last_inform = 1234
     store.save(state)
     store.save_telemetry({"active_clients": 3, "source": "synthetic"})
-    monkeypatch.setenv("MTUNIFI_STATE_DIR", str(tmp_path))
-    monkeypatch.setattr("sys.argv", ["mtunifi", "reset-adoption"])
+    monkeypatch.setenv("SWITCHBRIDGE_STATE_DIR", str(tmp_path))
+    monkeypatch.setattr("sys.argv", ["switchbridge", "reset-adoption"])
     with store.lock():
         assert main() == 2
     assert store.load().authkey is not None
@@ -105,16 +105,16 @@ def test_reset_command_preserves_identity_and_telemetry_and_needs_exclusive_lock
 
 
 def test_reset_missing_state_does_not_create_identity(tmp_path, monkeypatch):
-    from mtunifi.main import main
+    from switchbridge.main import main
 
-    monkeypatch.setenv("MTUNIFI_STATE_DIR", str(tmp_path))
-    monkeypatch.setattr("sys.argv", ["mtunifi", "reset-adoption"])
+    monkeypatch.setenv("SWITCHBRIDGE_STATE_DIR", str(tmp_path))
+    monkeypatch.setattr("sys.argv", ["switchbridge", "reset-adoption"])
     assert main() == 2
     assert not (tmp_path / "identity.json").exists()
 
 
 def test_reset_refuses_state_bound_to_another_controller(tmp_path, monkeypatch):
-    from mtunifi.main import main
+    from switchbridge.main import main
 
     store = Store(tmp_path)
     state = store.load_or_create()
@@ -122,8 +122,8 @@ def test_reset_refuses_state_bound_to_another_controller(tmp_path, monkeypatch):
     state.controller_url = "http://another-controller:8080/inform"
     store.save(state)
     before = store.path.read_bytes()
-    monkeypatch.setenv("MTUNIFI_STATE_DIR", str(tmp_path))
-    monkeypatch.setattr("sys.argv", ["mtunifi", "reset-adoption"])
+    monkeypatch.setenv("SWITCHBRIDGE_STATE_DIR", str(tmp_path))
+    monkeypatch.setattr("sys.argv", ["switchbridge", "reset-adoption"])
     assert main() == 2
     assert store.path.read_bytes() == before
 
@@ -132,7 +132,7 @@ def test_reset_refuses_state_bound_to_another_controller(tmp_path, monkeypatch):
 def test_missing_routeros_override_preserves_both_roles_and_correct_reset_only_resets_us8(
     tmp_path, monkeypatch, capsys, command
 ):
-    from mtunifi.main import main
+    from switchbridge.main import main
 
     stores = [Store(tmp_path / role) for role in ("us8", "gateway")]
     for store, selected in zip(stores, ("us8-experimental", "ugw3-experimental"), strict=True):
@@ -147,8 +147,8 @@ def test_missing_routeros_override_preserves_both_roles_and_correct_reset_only_r
     switch_mac = switch.load().mac
     original = switch.path.read_bytes()
     gateway_original = gateway.path.read_bytes()
-    monkeypatch.setenv("MTUNIFI_STATE_DIR", str(switch.directory))
-    monkeypatch.setattr("sys.argv", ["mtunifi", command])
+    monkeypatch.setenv("SWITCHBRIDGE_STATE_DIR", str(switch.directory))
+    monkeypatch.setattr("sys.argv", ["switchbridge", command])
     assert main() == 2  # Equivalent to accidentally using only the synthetic Compose file.
     report = json.loads(capsys.readouterr().err)
     assert report["category"] == "StateBindingError"
@@ -157,12 +157,12 @@ def test_missing_routeros_override_preserves_both_roles_and_correct_reset_only_r
     assert switch.path.read_bytes() == original and gateway.path.read_bytes() == gateway_original
 
     # Restore the RouterOS settings used by this volume. Reset does not query the API.
-    monkeypatch.setenv("MTUNIFI_TELEMETRY_SOURCE", "routeros")
-    monkeypatch.setenv("MTUNIFI_ROUTEROS_HOST", "192.168.0.249")
-    monkeypatch.setenv("MTUNIFI_ROUTEROS_USER", "fixture-reader")
-    monkeypatch.setenv("MTUNIFI_ROUTEROS_PASSWORD_FILE", str(tmp_path / "not-read"))
-    monkeypatch.setenv("MTUNIFI_ROUTEROS_MAP_FILE", str(tmp_path / "not-read-map"))
-    monkeypatch.setattr("sys.argv", ["mtunifi", "reset-adoption"])
+    monkeypatch.setenv("SWITCHBRIDGE_TELEMETRY_SOURCE", "routeros")
+    monkeypatch.setenv("SWITCHBRIDGE_ROUTEROS_HOST", "192.168.0.249")
+    monkeypatch.setenv("SWITCHBRIDGE_ROUTEROS_USER", "fixture-reader")
+    monkeypatch.setenv("SWITCHBRIDGE_ROUTEROS_PASSWORD_FILE", str(tmp_path / "not-read"))
+    monkeypatch.setenv("SWITCHBRIDGE_ROUTEROS_MAP_FILE", str(tmp_path / "not-read-map"))
+    monkeypatch.setattr("sys.argv", ["switchbridge", "reset-adoption"])
     assert main() == 0
     restored = switch.load()
     assert restored.mac == switch_mac

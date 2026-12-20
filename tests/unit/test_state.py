@@ -4,9 +4,9 @@ import stat
 import pytest
 from pydantic import ValidationError
 
-from mtunifi.emulator import apply_response
-from mtunifi.protocol import ProtocolError
-from mtunifi.storage import Store
+from switchbridge.core.emulator import apply_response
+from switchbridge.core.protocol import ProtocolError
+from switchbridge.core.storage import Store
 
 KEY = "1234567890abcdef1234567890abcdef"  # Synthetic fixture, not a device secret.
 
@@ -111,3 +111,23 @@ def test_invalid_intervals(tmp_path, interval):
         apply_response(Store(tmp_path).load_or_create(), {"_type": "noop", "interval": interval})
         is None
     )
+
+
+def test_firmware_hold_reports_requested_version(tmp_path):
+    from switchbridge.core.config import Settings
+    from switchbridge.core.telemetry import inform
+
+    state = Store(tmp_path).load_or_create()
+    # Before adoption an upgrade request is ignored.
+    assert apply_response(state, {"_type": "upgrade", "version": "7.1.26.15869"}) is None
+    assert state.firmware_version is None
+    apply_response(state, {"_type": "setparam", "mgmt_cfg": f"authkey={KEY}"})
+    assert apply_response(state, {"_type": "upgrade", "version": "7.1.26.15869"}) == 1
+    assert state.firmware_version == "7.1.26.15869"
+    assert apply_response(state, {"_type": "cmd", "cmd": "upgrade", "version": "x; rm"}) is None
+    assert state.firmware_version == "7.1.26.15869"
+
+    settings = Settings(state_dir=tmp_path, inform_url="http://192.0.2.1:8080/inform")
+    assert inform(settings, state, 1)["version"] == "7.1.26.15869"
+    fixed = settings.model_copy(update={"firmware_version": "7.2.1.1"})
+    assert inform(fixed, state, 1)["version"] == "7.2.1.1"

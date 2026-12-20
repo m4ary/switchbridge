@@ -9,13 +9,13 @@ from pathlib import Path
 import pytest
 from conftest import configure_crs326
 
-from mtunifi.protocol import BOOTSTRAP_KEY, decode, encode
+from switchbridge.core.protocol import BOOTSTRAP_KEY, decode, encode
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 
 
 @pytest.mark.skipif(
-    os.environ.get("MTUNIFI_ALLOW_DOCKER_TEST") != "yes",
+    os.environ.get("SWITCHBRIDGE_ALLOW_DOCKER_TEST") != "yes",
     reason="Explicit Docker smoke opt-in and a built image required",
 )
 @pytest.mark.parametrize(
@@ -30,7 +30,7 @@ EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 async def test_rootless_container_routeros_source_and_gcm_restart(
     routeros_peer, tls, wide, gateway
 ):
-    image = os.environ.get("MTUNIFI_DOCKER_IMAGE", "mtunifi:dev")
+    image = os.environ.get("SWITCHBRIDGE_DOCKER_IMAGE", "switchbridge:dev")
     peer = await routeros_peer(tls=tls)
     if wide:
         configure_crs326(peer)
@@ -56,7 +56,7 @@ async def test_rootless_container_routeros_source_and_gcm_restart(
     peer.tables = tables
     settings = peer.settings()
     settings.routeros_password_file.chmod(0o444)
-    volume = "mtunifi-m2-smoke-" + uuid.uuid4().hex
+    volume = "switchbridge-m2-smoke-" + uuid.uuid4().hex
     key = bytes.fromhex("1234567890abcdef1234567890abcdef")
     packets = []
 
@@ -117,25 +117,25 @@ async def test_rootless_container_routeros_source_and_gcm_restart(
         f"{EXAMPLES}:/scenarios:ro",
     ]
     variables = {
-        "MTUNIFI_PROFILE": "usw-pro24-experimental" if wide else "us8-experimental",
-        "MTUNIFI_TELEMETRY_SOURCE": "routeros",
-        "MTUNIFI_ROUTEROS_HOST": "127.0.0.1",
-        "MTUNIFI_ROUTEROS_PORT": str(settings.routeros_port),
-        "MTUNIFI_ROUTEROS_TLS": str(tls),
-        "MTUNIFI_ROUTEROS_USER": "observer",
-        "MTUNIFI_ROUTEROS_PASSWORD_FILE": "/run/password",
-        "MTUNIFI_ROUTEROS_MAP_FILE": "/scenarios/routeros-crs326.json"
+        "SWITCHBRIDGE_PROFILE": "usw-pro24-experimental" if wide else "us8-experimental",
+        "SWITCHBRIDGE_TELEMETRY_SOURCE": "routeros",
+        "SWITCHBRIDGE_ROUTEROS_HOST": "127.0.0.1",
+        "SWITCHBRIDGE_ROUTEROS_PORT": str(settings.routeros_port),
+        "SWITCHBRIDGE_ROUTEROS_TLS": str(tls),
+        "SWITCHBRIDGE_ROUTEROS_USER": "observer",
+        "SWITCHBRIDGE_ROUTEROS_PASSWORD_FILE": "/run/password",
+        "SWITCHBRIDGE_ROUTEROS_MAP_FILE": "/scenarios/routeros-crs326.json"
         if wide
         else "/scenarios/routeros-rb760igs.json",
-        "MTUNIFI_INFORM_URL": f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}/inform",
+        "SWITCHBRIDGE_INFORM_URL": f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}/inform",
     }
     if gateway:
-        variables["MTUNIFI_PROFILE"] = "ugw3-experimental"
-        variables["MTUNIFI_ROUTEROS_MAP_FILE"] = ""
+        variables["SWITCHBRIDGE_PROFILE"] = "ugw3-experimental"
+        variables["SWITCHBRIDGE_ROUTEROS_MAP_FILE"] = ""
     if tls:
         peer.ca.chmod(0o644)
         args += ["--mount", f"type=bind,src={peer.ca},dst=/run/ca.pem,readonly"]
-        variables["MTUNIFI_ROUTEROS_CA_FILE"] = "/run/ca.pem"
+        variables["SWITCHBRIDGE_ROUTEROS_CA_FILE"] = "/run/ca.pem"
     for name, value in variables.items():
         args += ["-e", name + "=" + value]
     await docker("volume", "create", volume)
@@ -182,7 +182,7 @@ async def test_rootless_container_routeros_source_and_gcm_restart(
         error = json.loads(await docker(*args, image, "probe-routeros", expected_status=2))
         assert error["reason"] == "RouterOS connection-refused"
         assert error["stage"] == ("connect-tls" if tls else "connect")
-        assert error["routeros_target"]["port"] == settings.routeros_port
+        assert error["source_target"]["port"] == settings.routeros_port
     finally:
         server.close()
         await server.wait_closed()

@@ -1,7 +1,7 @@
 """Exercise the built container against a synthetic peer; no real controller access.
 
 Run on Linux from repository root: .venv/bin/python scripts/docker-smoke.py
-Requires local image mtunifi:dev. Uses host networking solely for a loopback fixture.
+Requires local image switchbridge:dev. Uses host networking solely for a loopback fixture.
 """
 
 import json
@@ -11,7 +11,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from mtunifi.protocol import BOOTSTRAP_KEY, decode, encode
+from switchbridge.core.protocol import BOOTSTRAP_KEY, decode, encode
 
 KEY = bytes.fromhex("1234567890abcdef1234567890abcdef")
 seen = []
@@ -42,7 +42,7 @@ def docker(*args):
 
 
 def main():
-    volume = "mtunifi-smoke-" + uuid.uuid4().hex
+    volume = "switchbridge-smoke-" + uuid.uuid4().hex
     server = ThreadingHTTPServer(("127.0.0.1", 0), Peer)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -61,10 +61,10 @@ def main():
             "-v",
             f"{Path('examples').resolve()}:/scenarios:ro",
             "-e",
-            "MTUNIFI_SYNTHETIC_FILE=/scenarios/synthetic-switch.json",
+            "SWITCHBRIDGE_SYNTHETIC_FILE=/scenarios/synthetic-switch.json",
             "-e",
-            f"MTUNIFI_INFORM_URL=http://127.0.0.1:{server.server_port}/inform",
-            "mtunifi:dev",
+            f"SWITCHBRIDGE_INFORM_URL=http://127.0.0.1:{server.server_port}/inform",
+            "switchbridge:dev",
         ]
         docker(*arguments, "run", "--once")
         docker(*arguments, "run", "--once")
@@ -81,7 +81,7 @@ def main():
         assert len(seen[1].body["port_table"][2]["mac_table"]) == 2
         assert "ip" not in seen[1].body["port_table"][2]["mac_table"][1]
         assert len(seen[1].body["lldp_table"]) == 2
-        uid = docker("run", "--rm", "--entrypoint", "id", "mtunifi:dev", "-u").strip()
+        uid = docker("run", "--rm", "--entrypoint", "id", "switchbridge:dev", "-u").strip()
         assert uid == "10001"
         print(
             "PASS: container GCM, persisted identity, read-only scenario, clients/LLDP, health, UID"

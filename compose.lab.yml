@@ -1,5 +1,5 @@
 # Isolated, disposable controller. No production volumes; UI binds to host loopback only.
-# Merge with docker-compose.yml; set MTUNIFI_INFORM_URL=http://controller:8080/inform in .env.
+# Merge with docker-compose.yml; set SWITCHBRIDGE_INFORM_URL=http://controller:8080/inform in .env.
 services:
   controller:
     image: jacobalberty/unifi:v8.0.24

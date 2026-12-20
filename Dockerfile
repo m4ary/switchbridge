@@ -13,13 +13,13 @@ RUN --mount=type=secret,id=build_ca \
 
 FROM python:3.12-slim
 RUN groupadd --gid 10001 emulator && useradd --uid 10001 --gid emulator --no-create-home emulator \
-    && mkdir /state && chown emulator:emulator /state
+    && mkdir /state /data && chown emulator:emulator /state /data
 WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
-ENV PATH="/app/.venv/bin:$PATH" MTUNIFI_STATE_DIR=/state PYTHONUNBUFFERED=1
+ENV PATH="/app/.venv/bin:$PATH" SWITCHBRIDGE_STATE_DIR=/state PYTHONUNBUFFERED=1
 USER 10001:10001
 VOLUME ["/state"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD ["mtunifi", "health"]
-ENTRYPOINT ["mtunifi"]
+    CMD ["switchbridge", "health"]
+ENTRYPOINT ["switchbridge"]
 CMD ["run"]

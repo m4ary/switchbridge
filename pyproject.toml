@@ -3,18 +3,33 @@ requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [project]
-name = "mtunifi"
-version = "0.1.0"
-description = "Experimental device-side UniFi switch protocol emulator"
+name = "switchbridge"
+version = "1.0.0"
+description = "Show Hikvision and MikroTik switches in UniFi Network as UniFi switches"
+readme = "README.md"
+keywords = ["unifi", "hikvision", "mikrotik", "routeros", "switch", "poe", "homelab"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Web Environment",
+  "Intended Audience :: System Administrators",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: System :: Networking :: Monitoring",
+]
 requires-python = ">=3.12"
 license = "MIT"
-dependencies = ["cryptography>=44,<47", "httpx>=0.28,<0.29", "pydantic>=2.10,<3"]
+dependencies = ["aiohttp>=3.11,<4", "cryptography>=44,<47", "httpx>=0.28,<0.29", "pydantic>=2.10,<3"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.3,<10", "pytest-asyncio>=0.25,<2", "ruff>=0.11,<1", "pycryptodome>=3.21,<4"]
 
+[project.urls]
+Homepage = "https://github.com/m4ary/switchbridge"
+Issues = "https://github.com/m4ary/switchbridge/issues"
+Changelog = "https://github.com/m4ary/switchbridge/blob/main/CHANGELOG.md"
+
 [project.scripts]
-mtunifi = "mtunifi.main:main"
+switchbridge = "switchbridge.main:main"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

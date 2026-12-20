@@ -13,7 +13,7 @@ git pull
 cd deploy/lab
 docker compose -f compose.simulator.yml up -d --build --force-recreate emulator
 docker compose -f compose.simulator.yml logs -f emulator
-docker compose -f compose.simulator.yml exec emulator mtunifi diagnose
+docker compose -f compose.simulator.yml exec emulator switchbridge diagnose
 ```
 
 Preserve `.env`, controller data and simulator state volume. No re-adoption or `down -v`.
@@ -35,7 +35,7 @@ chmod 755 examples examples/local
 chmod 644 examples/local/my-switch.json
 ```
 
-Set `MTUNIFI_SCENARIO=local/my-switch.json` in `deploy/lab/.env`, then recreate the
+Set `SWITCHBRIDGE_SCENARIO=local/my-switch.json` in `deploy/lab/.env`, then recreate the
 emulator as above. `examples/local/` is ignored by Git and the Docker build context.
 The directory is mounted read-only at `/scenarios`; files must be readable by UID 10001.
 They contain synthetic data, never secrets. Keep the database `.env` private.
@@ -44,12 +44,12 @@ Edit file contents **on the host**; each inform reloads the file. Atomic editor 
 work because the parent directory is mounted. No rebuild/restart is needed for content
 changes. Selecting a different filename is an environment change requiring recreation.
 
-The root `docker-compose.yml` uses MTUNIFI_SYNTHETIC_FILE, e.g.
+The root `docker-compose.yml` uses SWITCHBRIDGE_SYNTHETIC_FILE, e.g.
 `/scenarios/synthetic-switch.json`. For the Python CLI, use a **host filesystem path**:
 
 ```sh
-MTUNIFI_SYNTHETIC_FILE=examples/local/my-switch.json .venv/bin/mtunifi validate-scenario
-MTUNIFI_SYNTHETIC_FILE=examples/local/my-switch.json .venv/bin/mtunifi sample
+SWITCHBRIDGE_SYNTHETIC_FILE=examples/local/my-switch.json .venv/bin/switchbridge validate-scenario
+SWITCHBRIDGE_SYNTHETIC_FILE=examples/local/my-switch.json .venv/bin/switchbridge sample
 ```
 
 Validation is offline and creates no identity. Errors report safe field paths/types
@@ -112,7 +112,7 @@ is separate from adoption secrets. It reports **emitted data**, not verified UI 
 Real device-side encrypted informs produced eight ports with correct link/speed/byte
 values, nonzero controller-computed `rx_bytes-r`/`tx_bytes-r`, three wired clients with
 correct initial `sw_mac`/`sw_port`, the unknown-IP client without a fabricated address,
-VLAN 20 metadata and two LLDP records. See [validation](validation.md) for evidence.
+VLAN 20 metadata and two LLDP records. See [validation](mikrotik/validation.md) for evidence.
 The device API consumes/strips nested `mac_table`; inspect `stat/sta` for client records.
 
 **Controller caching limitation:** after port down, the removed client stayed cached
@@ -125,5 +125,5 @@ The browser UI, traffic charts and topology graph have **not** been inspected he
 Check Ports, Client Devices and Topology manually. An unknown LLDP MAC does not guarantee
 a managed UniFi graph node. Client VLAN metadata does not configure VLAN membership,
 a gateway or DHCP. RouterOS collection and FDB clients are available in
-[M2/M3](wired-clients.md) as a separate source; [M4 neighbor evidence](topology.md)
+[M2/M3](mikrotik/wired-clients.md) as a separate source; [M4 neighbor evidence](mikrotik/topology.md)
 adds conservative LLDP export from the RouterOS cache.

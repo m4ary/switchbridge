@@ -1,48 +1,43 @@
-# Architecture and milestone boundary
-
-M0–M5 implement device emulators using outbound UniFi device protocol, with either
-synthetic telemetry or read-only RouterOS collection. There is no dashboard,
-controller API facade or automatic network discovery.
+# Architecture
 
 ```mermaid
 flowchart LR
-    Env[Environment configuration] --> Emulator[Inform loop / response state machine]
-    Synthetic[US8 candidate synthetic profile] --> Emulator
-    RouterOS[Read-only RouterOS API / API-SSL] --> Normalized[DeviceSnapshot / physical and logical interfaces]
-    Normalized --> Emulator
-    Store[Per-device atomic state file] <--> Emulator
-    Emulator <--> Codec[TNBU codec / AES / zlib]
-    Codec <-->|HTTP POST /inform| Controller[Isolated UniFi lab controller]
-    Emulator --> Diagnostics[Structured metadata logs / diagnostic CLI]
+    subgraph vendors
+      H[hikvision: web API client, ControllerBridge]
+      M[mikrotik: RouterOS API, FDB/ARP/DHCP, neighbors, UGW3 WAN]
+      Y[synthetic: lab scenario file]
+    end
+    H & M & Y --> R[core/sources.py registry] --> E[core/emulator.py inform loop]
+    E <--> P[core/protocol.py TNBU, AES-CBC/GCM, zlib] <-->|HTTP POST /inform| C[UniFi Network]
+    S[core/storage.py identity, key, state] <--> E
+    W[web/app.py manager :8099] -->|one worker process per switch| F[core/fleet.py]
+    F --> E
+    D[web/discovery.py SADP, UniFi UDP 10001] --> W
 ```
 
-`config.py`: validated settings, no credential-bearing URLs. `protocol.py`: bounded
-binary codec, independent of networking. `scenario.py`: strict Pydantic lab models,
-file hot reload, monotonic counters, active clients and neighbors. `telemetry.py` maps
-the synthetic snapshot to source-supported fields. `emulator.py`: serialized state transitions,
-bounded HTTP transport, retry loop and allowlisted management metadata. `storage.py`:
-exclusive Linux file lock, atomic mode-0600 state replacement and fsync. `main.py`:
-CLI, safe diagnostics and health command. A state volume survives process/container restarts.
-`sources.py` selects exactly one telemetry source. `routeros_api.py` implements bounded
-native API sentences, verified TLS or explicit plaintext TCP, and a hard command
-allowlist. `routeros.py` collects/normalizes observations with an explicit port map,
-bounded polling and reconnect backoff. `snapshot.py` keeps vendor-neutral models and
-maps physical observations into the selected profile: eight US8 slots or 26
-Switch Pro 24 slots. `profiles.py` provides explicit model/firmware candidates and
-per-slot capacity; changing a model does not happen by guessing from a target address.
-`clients.py` correlates FDB identity/attachment with scoped optional ARP/DHCP metadata,
-excludes local MACs and tracks continuous observations without persisting client history.
-`neighbors.py` normalizes RouterOS neighbor-cache evidence, preserves protocol/port
-uncertainty and exports only eligible LLDP observations. It never creates inferred
-switches from FDB entries. `routeros_values.py` shares bounded API value parsers
-and resource health normalization. `gateway.py` collects the explicitly selected
-WAN interface, optional link details/scoped IPv4, and maps them to the UGW3
-`config_port_table`/`if_table` contract. Gateway mode needs no switch port map and
-does not collect FDB/ARP/DHCP/neighbor tables or apply routing configuration.
-See `gateway-wan.md` for its new-identity migration and retained US8 rollback volume.
-The optional dual-role Compose override runs the original US8 and UGW3 collectors
-against the same read-only RB API in separate services; it preserves both state
-volumes, gives the gateway its own lab IP, and leaves CRS independent.
+| Path | Role |
+|---|---|
+| `core/config.py` | Validated settings; every field is also `SWITCHBRIDGE_<FIELD>` |
+| `core/protocol.py`, `core/transport.py` | Bounded binary codec; controller address handling |
+| `core/emulator.py` | Inform loop, adoption state machine, firmware hold, passes controller commands to the vendor |
+| `core/storage.py` | Per-device identity and adoption key: exclusive lock, atomic mode-0600 writes |
+| `core/snapshot.py` | Vendor-neutral models (`DeviceSnapshot`, `PhysicalPort`, clients, neighbors) and the UniFi port/client payload |
+| `core/profiles.py` | UniFi model profiles (model code, firmware, port slots, PoE ports) and model recommendations |
+| `core/sources.py` | Vendor registry: `telemetry_source` → `vendors/<name>` |
+| `core/errors.py` | `SourceError`, base for vendor errors with fixed, non-secret codes |
+| `core/clients.py` | MAC validation and continuous client observation time |
+| `core/fleet.py` | Supervises one isolated emulator process per device |
+| `core/scenario.py` | Synthetic lab source with hot reload |
+| `vendors/hikvision/` | EI web API (login, paging, read/write allow-lists), collection, PoE/VLAN `ControllerBridge` |
+| `vendors/mikrotik/` | RouterOS API, port mapping, FDB/ARP/DHCP clients, neighbor evidence, UGW3 WAN |
+| `web/app.py`, `web/static/` | Web manager: devices, adoption status, per-port actions, auth |
+| `web/discovery.py` | LAN discovery of Hikvision devices and UniFi consoles |
+
+Each emulated device has its own MAC, adoption key, state directory and process, so one
+failing switch never affects another. Vendors return `None` for anything the switch does
+not report; nothing is guessed. Adding a vendor: [adding-a-vendor.md](adding-a-vendor.md).
+
+## Protocol and state details
 
 `transport.py` resolves the controller's IPv4 address for the device-side JSON inform_url.
 UniFi 10.6.106 rejects a DNS hostname in that field during adoption. The actual HTTP URL,
@@ -64,12 +59,12 @@ explicit physical mapping; `None` versus empty client inventories preserves unav
 versus authoritative empty FDB. A source gap clears observation timing; MAC tables
 are omitted on FDB failure while port informs continue. Neighbor inventories similarly
 distinguish unavailable from empty, retaining partial invalid evidence diagnostically.
-See `topology.md` for provenance and conservative export rules. One Emulator/Store per device isolates keys,
-controller state, collectors and reconnect handling. `fleet.py` validates a bounded
+See `mikrotik/topology.md` for provenance and conservative export rules. One Emulator/Store per device isolates keys,
+controller state, collectors and reconnect handling. `core/fleet.py` validates a bounded
 JSON inventory and supervises an independent instance of the normal CLI per device.
 It labels logs, isolates startup/crash/retry behavior, aggregates read-only diagnostics
 and stops workers on signals. Separate Compose services are the default two-device
-lab deployment; inventory CLI is an alternative. See `multi-device.md`.
+lab deployment; inventory CLI is an alternative. See `mikrotik/multi-device.md`.
 Persisted profile/RouterOS-host bindings prevent accidental identity reassignment;
 legacy controller-bound states are recognized as US8. Private keys never enter inventory.
 

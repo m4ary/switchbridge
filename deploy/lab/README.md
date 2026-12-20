@@ -5,24 +5,24 @@ The controller owns this network; the simulator joins it as an external network.
 MongoDB lives on another, internal network, reachable only by the controller.
 No host networking, real UniFi equipment or RouterOS credentials are required.
 That remains the default synthetic mode. To use the RB760iGS at 192.168.0.249:8728,
-follow [M2 read-only RouterOS setup](../../docs/routeros.md) and merge
+follow [M2 read-only RouterOS setup](../../docs/mikrotik/routeros.md) and merge
 `compose.routeros.yml` into the simulator project. It preserves the existing adoption
 volume and uses a local password secret, without adding the simulator to the database network.
-That RouterOS override now also enables [M3 wired clients](../../docs/wired-clients.md)
+That RouterOS override now also enables [M3 wired clients](../../docs/mikrotik/wired-clients.md)
 from FDB with optional ARP/DHCP enrichment. Rebuild/recreate the emulator with the same
 files and identity; no additional write permissions or re-adoption are needed.
-It also enables [M4 neighbor provenance and LLDP](../../docs/topology.md) from the
+It also enables [M4 neighbor provenance and LLDP](../../docs/mikrotik/topology.md) from the
 existing RouterOS neighbor cache, preserving incomplete/MNDP/CDP evidence in diagnostics.
 To add the CRS326 at 192.168.0.251, merge `compose.multidevice.yml` as the third file;
-see [M5 multi-device setup](../../docs/multi-device.md) for its separate username,
+see [M5 multi-device setup](../../docs/mikrotik/multi-device.md) for its separate username,
 secret and state. The original RB service/adoption remains intact.
 For the optional RB UGW3 gateway with configurable WAN (`ether1` by default), add
-`compose.gateway.yml` last; see [gateway migration](../../docs/gateway-wan.md).
+`compose.gateway.yml` last; see [gateway migration](../../docs/mikrotik/gateway-wan.md).
 This uses a fresh gateway identity/volume and requires adoption; the old US8 volume
 is retained for rollback and the CRS service keeps its existing configuration.
 To run RB switch/client and gateway/WAN telemetry together, use
 `compose.rb760-dual.yml` instead of `compose.gateway.yml`; follow the
-[dual-role migration and US8 readoption](../../docs/gateway-wan.md#run-us8-and-ugw3-together).
+[dual-role migration and US8 readoption](../../docs/mikrotik/gateway-wan.md#run-us8-and-ugw3-together).
 
 ```mermaid
 flowchart LR
@@ -68,7 +68,7 @@ Then build/start the simulator using the second Compose file:
 ```sh
 docker compose -f compose.simulator.yml up -d --build
 docker compose -f compose.simulator.yml logs -f emulator
-docker compose -f compose.simulator.yml exec emulator mtunifi diagnose
+docker compose -f compose.simulator.yml exec emulator switchbridge diagnose
 ```
 
 The simulator now loads [the M1 demo](../../examples/synthetic-switch.json): eight
@@ -76,7 +76,7 @@ configurable ports, growing counters, three wired clients and two LLDP neighbors
 Edit a local JSON scenario for live changes without new adoption. For fields,
 read-only mounts, counter resets and controller caching limitations, see
 [synthetic telemetry](../../docs/synthetic-telemetry.md). Existing `.env` and adoption
-volumes are preserved; MTUNIFI_SCENARIO defaults to `synthetic-switch.json`.
+volumes are preserved; SWITCHBRIDGE_SCENARIO defaults to `synthetic-switch.json`.
 
 In the UniFi Devices view, look for the fresh synthetic switch and choose Adopt if it
 appears. The simulator talks directly to `http://unifi-network-application:8080/inform`.
@@ -85,9 +85,9 @@ Verify Adopted/Connected in the UI for at least five minutes; the simulator's
 `exchanging` phase/health status cannot establish controller-side adoption.
 
 The emulator remains experimental. A subsequent adoption experiment with 10.6.106 is
-recorded in [validation](../../docs/validation.md); it does not establish compatibility
+recorded in [validation](../../docs/mikrotik/validation.md); it does not establish compatibility
 with future `latest` images. The older 8.0.24 experiment and unresolved protocol questions are in
-[validation](../../docs/validation.md) and [adoption](../../docs/adoption.md).
+[validation](../../docs/mikrotik/validation.md) and [adoption](../../docs/adoption.md).
 
 ## Images and persistent data
 
@@ -160,25 +160,11 @@ procedure to preserve its MAC and scenario while removing the obsolete adoption 
 If an existing network was created manually or by another project with the same name,
 choose a different UNIFI_LAB_NETWORK; the controller project must own its bridge.
 
-## Cloud build behind a trusted HTTPS proxy
-
-Only in the existing Codex cloud, run the simulator build from the repository root:
-
-```sh
-BUILDX_CONFIG=/workspace/.cache/buildx docker compose --env-file deploy/lab/.env \
-  -f deploy/lab/compose.simulator.yml -f compose.cloud.yml build
-```
-
-This supplies the host CA bundle to the existing verified build, without disabling TLS.
-Ordinary local hosts use the normal build command. If `lscr.io` is unavailable, the
-same vendor publishes `ghcr.io/linuxserver/unifi-network-application:latest`; an explicit
-UNIFI_IMAGE override can use it, but record the version/digest used for the experiment.
-
 ## Initial deployment validation on 2026-10-15 (before adoption fix)
 
 The results below describe the original deployment check. Subsequent real adoption
 and Connected observations for 10.6.106, including the DNS payload fix, are recorded
-in [the updated protocol validation](../../docs/validation.md).
+in [the updated protocol validation](../../docs/mikrotik/validation.md).
 
 Both Compose definitions were validated with Docker Compose 2.40.3. The simulator
 image built using the existing cloud CA override. First initialization of a fresh

@@ -2,8 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from mtunifi.neighbors import collect_neighbors
-from mtunifi.snapshot import (
+from switchbridge.core.snapshot import (
     BridgeMember,
     DeviceHealth,
     DeviceSnapshot,
@@ -11,6 +10,7 @@ from mtunifi.snapshot import (
     PhysicalPort,
     unifi_snapshot,
 )
+from switchbridge.vendors.mikrotik.neighbors import collect_neighbors
 
 A = "00:11:22:33:44:55"
 B = "00:11:22:33:44:66"

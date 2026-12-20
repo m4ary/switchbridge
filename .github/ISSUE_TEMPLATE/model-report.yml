@@ -1,0 +1,25 @@
+name: Switch model report
+description: Tell us a model works (or does not) so the support table can grow
+labels: [model-report]
+body:
+  - type: input
+    id: switch
+    attributes: {label: Vendor, model and firmware}
+    validations: {required: true}
+  - type: input
+    id: profile
+    attributes: {label: Profile used (shown in UniFi as)}
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works
+      options:
+        - label: Adoption and online status
+        - label: Ports, speed and traffic
+        - label: Clients per port
+        - label: PoE status and watts
+        - label: PoE power-cycle from UniFi
+        - label: VLAN change from UniFi
+  - type: textarea
+    id: notes
+    attributes: {label: Notes}

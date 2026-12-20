@@ -4,15 +4,15 @@ from pathlib import Path
 
 import pytest
 
-from mtunifi.config import Settings
-from mtunifi.fleet import (
+from switchbridge.core.config import Settings
+from switchbridge.core.fleet import (
     InventoryError,
     check_existing_identities,
     environment,
     load_inventory,
 )
-from mtunifi.main import main
-from mtunifi.storage import StateBindingError, Store
+from switchbridge.core.storage import StateBindingError, Store
+from switchbridge.main import main
 
 
 def manifest(tmp_path):
@@ -46,7 +46,9 @@ def test_relative_paths_and_no_secret_reads_or_identity_creation(tmp_path, monke
     inventory = load_inventory(path)
     assert inventory.devices[0].settings.state_dir == tmp_path / "state-one"
     assert inventory.devices[0].settings.synthetic_file == tmp_path / "not-read.json"
-    monkeypatch.setattr("sys.argv", ["mtunifi", "validate-inventory", "--inventory", str(path)])
+    monkeypatch.setattr(
+        "sys.argv", ["switchbridge", "validate-inventory", "--inventory", str(path)]
+    )
     assert main() == 0
     assert json.loads(capsys.readouterr().out)["valid"]
     assert not (tmp_path / "state-one").exists()
@@ -116,13 +118,13 @@ def test_bounded_inventory_and_environment_isolation(tmp_path, monkeypatch):
     path.write_bytes(b"x" * (64 * 1024 + 1))
     with pytest.raises(InventoryError, match="size limit"):
         load_inventory(path)
-    monkeypatch.setenv("MTUNIFI_ROUTEROS_PASSWORD_FILE", "DO-NOT-INHERIT")
-    monkeypatch.setenv("MTUNIFI_UNKNOWN_SECRET", "DO-NOT-INHERIT")
-    monkeypatch.setenv("MTUNIFI_PROFILE", "DO-NOT-INHERIT")
+    monkeypatch.setenv("SWITCHBRIDGE_ROUTEROS_PASSWORD_FILE", "DO-NOT-INHERIT")
+    monkeypatch.setenv("SWITCHBRIDGE_UNKNOWN_SECRET", "DO-NOT-INHERIT")
+    monkeypatch.setenv("SWITCHBRIDGE_PROFILE", "DO-NOT-INHERIT")
     env = environment(Settings())
-    assert "MTUNIFI_UNKNOWN_SECRET" not in env
-    assert "MTUNIFI_ROUTEROS_PASSWORD_FILE" not in env
-    assert env["MTUNIFI_PROFILE"] == "us8-experimental"
+    assert "SWITCHBRIDGE_UNKNOWN_SECRET" not in env
+    assert "SWITCHBRIDGE_ROUTEROS_PASSWORD_FILE" not in env
+    assert env["SWITCHBRIDGE_PROFILE"] == "us8-experimental"
     assert env["PATH"]
 
 
@@ -165,7 +167,7 @@ def test_identity_profile_target_binding_and_legacy_us8_upgrade(tmp_path):
 
 def test_reset_requires_one_target_and_never_creates_state(tmp_path, monkeypatch, capsys):
     path = write(tmp_path, manifest(tmp_path))
-    monkeypatch.setattr("sys.argv", ["mtunifi", "reset-adoption", "--inventory", str(path)])
+    monkeypatch.setattr("sys.argv", ["switchbridge", "reset-adoption", "--inventory", str(path)])
     assert main() == 2
     assert "Select exactly one device" in capsys.readouterr().err
     assert not (tmp_path / "one").exists()

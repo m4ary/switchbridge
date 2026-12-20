@@ -6,7 +6,14 @@ import pytest
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import pad
 
-from mtunifi.protocol import BOOTSTRAP_KEY, HEADER, MAX_PAYLOAD, ProtocolError, decode, encode
+from switchbridge.core.protocol import (
+    BOOTSTRAP_KEY,
+    HEADER,
+    MAX_PAYLOAD,
+    ProtocolError,
+    decode,
+    encode,
+)
 
 MAC = "02:12:34:56:78:9a"
 IV = bytes(range(16))

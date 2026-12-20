@@ -6,7 +6,7 @@
       "settings": {
         "inform_url": "http://127.0.0.1:8080/inform",
         "state_dir": "../.state/fleet-rb760igs",
-        "hostname": "mtunifi-rb760igs",
+        "hostname": "switchbridge-rb760igs",
         "device_ip": "172.30.88.10",
         "profile": "us8-experimental",
         "telemetry_source": "routeros",
@@ -24,7 +24,7 @@
       "settings": {
         "inform_url": "http://127.0.0.1:8080/inform",
         "state_dir": "../.state/fleet-crs326",
-        "hostname": "mtunifi-crs326",
+        "hostname": "switchbridge-crs326",
         "device_ip": "172.30.88.11",
         "profile": "usw-pro24-experimental",
         "telemetry_source": "routeros",

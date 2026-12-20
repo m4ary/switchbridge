@@ -3,10 +3,10 @@ from dataclasses import replace
 import pytest
 from pydantic import ValidationError
 
-from mtunifi.config import Settings
-from mtunifi.gateway import gateway_snapshot, wan_addresses
-from mtunifi.snapshot import DeviceHealth, DeviceSnapshot, WANObservation
-from mtunifi.storage import State, StateBindingError
+from switchbridge.core.config import Settings
+from switchbridge.core.snapshot import DeviceHealth, DeviceSnapshot, WANObservation
+from switchbridge.core.storage import State, StateBindingError
+from switchbridge.vendors.mikrotik.gateway import gateway_snapshot, wan_addresses
 
 
 def address(value="198.51.100.2/24", interface="ether1", **fields):

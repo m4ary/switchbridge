@@ -2,8 +2,8 @@ from dataclasses import replace
 
 import pytest
 
-from mtunifi.clients import ClientTracker, correlate_clients, mac_address, vlan_ranges
-from mtunifi.snapshot import (
+from switchbridge.core.clients import ClientTracker, mac_address
+from switchbridge.core.snapshot import (
     BridgeMember,
     DeviceHealth,
     DeviceSnapshot,
@@ -11,6 +11,7 @@ from mtunifi.snapshot import (
     PhysicalPort,
     unifi_snapshot,
 )
+from switchbridge.vendors.mikrotik.clients import correlate_clients, vlan_ranges
 
 A = "00:11:22:33:44:55"  # Ordinary globally administered MACs are accepted for observations.
 B = "02:ab:00:00:00:02"

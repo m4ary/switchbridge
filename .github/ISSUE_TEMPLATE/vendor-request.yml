@@ -1,0 +1,20 @@
+name: New vendor
+description: Request or propose support for another switch brand
+labels: [vendor]
+body:
+  - type: input
+    id: vendor
+    attributes: {label: Vendor and models}
+    validations: {required: true}
+  - type: textarea
+    id: api
+    attributes:
+      label: How can the switch be read?
+      description: Web API, SNMP, SSH/CLI, REST... Links to docs help. See docs/adding-a-vendor.md.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I can test on real hardware
+        - label: I would like to write the vendor myself

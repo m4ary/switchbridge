@@ -3,7 +3,12 @@ from pathlib import Path
 
 import pytest
 
-from mtunifi.scenario import MAX_COUNTER, MAX_SCENARIO_BYTES, ScenarioError, SyntheticSource
+from switchbridge.core.scenario import (
+    MAX_COUNTER,
+    MAX_SCENARIO_BYTES,
+    ScenarioError,
+    SyntheticSource,
+)
 
 MAC = "02:11:22:33:44:55"
 DEMO = Path(__file__).resolve().parents[2] / "examples/synthetic-switch.json"

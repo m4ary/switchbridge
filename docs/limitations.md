@@ -1,4 +1,20 @@
-# Current limitations and milestone gate
+# Limitations
+
+## SwitchBridge 1.0
+
+- **Emulation, not firmware.** UniFi features that need code on the switch (UniFi
+  firmware updates, SSH/debug console, port mirroring, STP/LAG/storm control settings,
+  802.1X, port isolation) are not available. Firmware updates are acknowledged without
+  flashing anything (firmware hold).
+- **Hikvision:** no CPU, memory, temperature or fan data (not in the EI API). Port VLAN
+  changes from UniFi are experimental; PoE power-cycle is verified. Only the `admin`
+  account exists, so SwitchBridge needs the admin password.
+- **MikroTik:** read-only by design; no PoE or VLAN changes from UniFi.
+- **Profiles:** PoE switch profiles other than USW 24 PoE have not been adopted against a
+  real controller yet (marked experimental; a validated fallback is offered).
+- **Web manager** manages Hikvision switches; MikroTik uses Compose/environment configuration.
+
+## Upstream milestone notes (MikroTik backend)
 
 This revision implements experimental M0/M1 synthetic telemetry and M2–M5 read-only
 RouterOS API collection. Hardware probe, live port activity/statistics and M3 client
@@ -73,6 +89,4 @@ remains separate from controller API validation. See `synthetic-telemetry.md` fo
 
 Do not import real device MACs, serial numbers or keys. Do not change production
 controller databases. Lab packet captures may reveal management secrets; keep them
-private and build only synthetic public fixtures. The operator-requested RUBIK
-deployment handoff is in `deploy/rubik/SOPTIK.md`; that host and its different
-production controller were not accessed by the cloud validation.
+private and build only synthetic public fixtures.

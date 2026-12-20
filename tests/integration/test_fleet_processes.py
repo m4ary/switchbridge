@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 from conftest import configure_crs326
 
-from mtunifi.fleet import environment
-from mtunifi.protocol import BOOTSTRAP_KEY, decode, encode
-from mtunifi.routeros import RouterOSSource
-from mtunifi.storage import Store
-from mtunifi.telemetry import inform
+from switchbridge.core.fleet import environment
+from switchbridge.core.protocol import BOOTSTRAP_KEY, decode, encode
+from switchbridge.core.storage import Store
+from switchbridge.core.telemetry import inform
+from switchbridge.vendors.mikrotik.source import RouterOSSource
 
 MAP = Path(__file__).resolve().parents[2] / "examples/routeros-crs326.json"
 
@@ -113,13 +113,13 @@ async def test_real_processes_isolate_failed_start_crash_credentials_state_and_s
         devices.append({"id": name, "settings": settings.model_dump(mode="json")})
     path = tmp_path / "inventory.json"
     path.write_text(json.dumps({"schema_version": 1, "devices": devices}))
-    # Unrelated inherited MTUNIFI configuration must not leak to either child.
+    # Unrelated inherited SWITCHBRIDGE configuration must not leak to either child.
     env = environment(rb.settings())
-    env["MTUNIFI_STATE_DIR"] = str(tmp_path / "must-not-exist")
+    env["SWITCHBRIDGE_STATE_DIR"] = str(tmp_path / "must-not-exist")
     process = await asyncio.create_subprocess_exec(
         sys.executable,
         "-m",
-        "mtunifi.main",
+        "switchbridge.main",
         "run",
         "--inventory",
         str(path),
@@ -184,7 +184,7 @@ async def test_real_processes_isolate_failed_start_crash_credentials_state_and_s
         one_shot = await asyncio.create_subprocess_exec(
             sys.executable,
             "-m",
-            "mtunifi.main",
+            "switchbridge.main",
             "run",
             "--inventory",
             str(path),
@@ -230,7 +230,7 @@ async def test_fleet_diagnose_health_and_selected_init_are_read_only(tmp_path):
         process = await asyncio.create_subprocess_exec(
             sys.executable,
             "-m",
-            "mtunifi.main",
+            "switchbridge.main",
             command,
             "--inventory",
             str(path),

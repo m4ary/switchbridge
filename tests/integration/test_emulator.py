@@ -9,10 +9,10 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 
-from mtunifi.config import Settings
-from mtunifi.emulator import Emulator
-from mtunifi.protocol import BOOTSTRAP_KEY, decode, encode
-from mtunifi.storage import Store
+from switchbridge.core.config import Settings
+from switchbridge.core.emulator import Emulator
+from switchbridge.core.protocol import BOOTSTRAP_KEY, decode, encode
+from switchbridge.core.storage import Store
 
 KEY = bytes.fromhex("1234567890abcdef1234567890abcdef")
 DEMO = Path(__file__).resolve().parents[2] / "examples/synthetic-switch.json"
@@ -213,10 +213,10 @@ async def test_scenario_reload_over_encrypted_inform_retains_adoption(tmp_path):
 
 @pytest.mark.controller
 async def test_real_controller_inform():
-    if os.environ.get("MTUNIFI_ALLOW_CONTROLLER_TEST") != "yes":
+    if os.environ.get("SWITCHBRIDGE_ALLOW_CONTROLLER_TEST") != "yes":
         pytest.skip("Explicit authorization and lab inform URL required")
-    url = os.environ["MTUNIFI_INFORM_URL"]
-    directory = Path(os.environ["MTUNIFI_STATE_DIR"])
+    url = os.environ["SWITCHBRIDGE_INFORM_URL"]
+    directory = Path(os.environ["SWITCHBRIDGE_STATE_DIR"])
     settings = Settings.from_env()
     assert settings.inform_url == url
     store = Store(directory)

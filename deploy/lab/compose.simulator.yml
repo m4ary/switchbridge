@@ -6,13 +6,13 @@ services:
       context: ../..
     environment:
       # Docker DNS resolves the controller across the two Compose projects.
-      MTUNIFI_INFORM_URL: http://unifi-network-application:8080/inform
-      MTUNIFI_DEVICE_IP: ${UNIFI_SIMULATOR_IP:-172.30.88.10}
-      MTUNIFI_HOSTNAME: ${MTUNIFI_HOSTNAME:-mtunifi-lab}
-      MTUNIFI_ENCRYPTION: ${MTUNIFI_ENCRYPTION:-cbc}
-      MTUNIFI_PACKET_VERSION: ${MTUNIFI_PACKET_VERSION:-1}
-      MTUNIFI_TRACE: ${MTUNIFI_TRACE:-false}
-      MTUNIFI_SYNTHETIC_FILE: /scenarios/${MTUNIFI_SCENARIO:-synthetic-switch.json}
+      SWITCHBRIDGE_INFORM_URL: http://unifi-network-application:8080/inform
+      SWITCHBRIDGE_DEVICE_IP: ${UNIFI_SIMULATOR_IP:-172.30.88.10}
+      SWITCHBRIDGE_HOSTNAME: ${SWITCHBRIDGE_HOSTNAME:-switchbridge-lab}
+      SWITCHBRIDGE_ENCRYPTION: ${SWITCHBRIDGE_ENCRYPTION:-cbc}
+      SWITCHBRIDGE_PACKET_VERSION: ${SWITCHBRIDGE_PACKET_VERSION:-1}
+      SWITCHBRIDGE_TRACE: ${SWITCHBRIDGE_TRACE:-false}
+      SWITCHBRIDGE_SYNTHETIC_FILE: /scenarios/${SWITCHBRIDGE_SCENARIO:-synthetic-switch.json}
     networks:
       lab:
         ipv4_address: ${UNIFI_SIMULATOR_IP:-172.30.88.10}

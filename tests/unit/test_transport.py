@@ -4,8 +4,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from mtunifi.protocol import ProtocolError
-from mtunifi.transport import advertised_inform_url
+from switchbridge.core.protocol import ProtocolError
+from switchbridge.core.transport import advertised_inform_url
 
 
 @pytest.mark.parametrize("url", ["http://192.0.2.1:8080/inform", "https://192.0.2.1/inform"])

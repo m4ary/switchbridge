@@ -133,8 +133,8 @@ How controller topology merges LLDP, FDB and other UniFi devices is unresolved.
 M1 and M3 subsequently demonstrated synthetic/observed wired clients, including scoped
 VID/IP fields, through 10.6.106. M4 demonstrated RouterOS-fixture LLDP records (including
 missing descriptions), movement and empty tables in that controller API. Browser
-topology graph rendering remains unverified. See [validation](validation.md) and
-[M4 provenance/export rules](topology.md); no intermediary switches are inferred from FDB.
+topology graph rendering remains unverified. See [validation](mikrotik/validation.md) and
+[M4 provenance/export rules](mikrotik/topology.md); no intermediary switches are inferred from FDB.
 
 ## 8. UniFi 10.6.106: DNS payload causes adoption HTTP 400
 
@@ -207,7 +207,7 @@ wire-field evidence for `config_port_table` (ifname/name/type), `uplink` and `if
 (name/link/IP/byte counters). An independent synthetic experiment using those field
 facts reached Connected as `UGW3` and produced nonzero controller `wan1` RX/TX rates.
 No upstream implementation was copied and no physical WAN state was read. Switch
-port tables alone do not establish WAN telemetry support. See [gateway assessment](gateway-wan.md)
-and [executed validation](validation.md) for the original experiment limits.
+port tables alone do not establish WAN telemetry support. See [gateway assessment](mikrotik/gateway-wan.md)
+and [executed validation](mikrotik/validation.md) for the original experiment limits.
 A subsequent opt-in UGW3 adapter now collects a configurable RouterOS WAN interface;
-see [gateway deployment](gateway-wan.md) for its separate identity and telemetry contract.
+see [gateway deployment](mikrotik/gateway-wan.md) for its separate identity and telemetry contract.

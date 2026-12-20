@@ -6,15 +6,8 @@ import ssl
 import pytest
 from pydantic import ValidationError
 
-from mtunifi.config import Settings
-from mtunifi.routeros import (
-    RouterOSMap,
-    check_version,
-    link_speed,
-    load_mapping,
-    uptime_seconds,
-)
-from mtunifi.routeros_api import (
+from switchbridge.core.config import Settings
+from switchbridge.vendors.mikrotik.api import (
     MAX_WORD,
     RouterOSAPI,
     RouterOSError,
@@ -22,6 +15,13 @@ from mtunifi.routeros_api import (
     length_prefix,
     read_password,
     read_word,
+)
+from switchbridge.vendors.mikrotik.source import (
+    RouterOSMap,
+    check_version,
+    link_speed,
+    load_mapping,
+    uptime_seconds,
 )
 
 

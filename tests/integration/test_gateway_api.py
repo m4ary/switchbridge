@@ -5,11 +5,11 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from mtunifi.emulator import Emulator
-from mtunifi.protocol import BOOTSTRAP_KEY, decode, encode
-from mtunifi.routeros import RouterOSSource
-from mtunifi.routeros_api import RouterOSError
-from mtunifi.storage import Store
+from switchbridge.core.emulator import Emulator
+from switchbridge.core.protocol import BOOTSTRAP_KEY, decode, encode
+from switchbridge.core.storage import Store
+from switchbridge.vendors.mikrotik.api import RouterOSError
+from switchbridge.vendors.mikrotik.source import RouterOSSource
 
 KEY = bytes.fromhex("12" * 16)
 
@@ -26,7 +26,8 @@ async def test_gateway_native_api_gcm_wan_loss_restore_counter_reset_and_optiona
         state = store.load_or_create()
     tick = [100]
     monkeypatch.setattr(
-        "mtunifi.emulator.time", SimpleNamespace(monotonic=lambda: tick[0], time=time.time)
+        "switchbridge.core.emulator.time",
+        SimpleNamespace(monotonic=lambda: tick[0], time=time.time),
     )
     app, packets = Emulator(settings, store, state), []
 

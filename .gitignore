@@ -11,3 +11,4 @@ dist/
 *.pcap
 *.pcapng
 examples/local/
+.DS_Store

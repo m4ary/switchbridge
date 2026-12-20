@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwitchBridge</title>
+<link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+<style>
+:root{
+  --bg:#f5f6f8;--panel:#fff;--ink:#1d2330;--sub:#5b6474;--line:#e3e6ec;--accent:#006fff;
+  --good:#1f9d55;--good-bg:#e6f6ec;--bad:#d33a2c;--bad-bg:#fdecea;--warn:#b7791f;--warn-bg:#fdf4e3;
+  --info:#006fff;--info-bg:#e6f0ff;--muted:#7a8291;--muted-bg:#eef0f3;--radius:10px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111418;--panel:#1a1e24;--ink:#e7eaef;--sub:#9aa3b2;--line:#2a3039;--accent:#3b8bff;
+  --good-bg:#16301f;--bad-bg:#3a1a17;--warn-bg:#352a14;--info-bg:#152843;--muted-bg:#252a32;}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;font-weight:650;letter-spacing:-.01em}
+header .arrow{color:var(--accent)}
+.ver{font-size:12px;font-weight:500;color:var(--sub)}
+.logo{width:26px;height:26px;vertical-align:-6px;margin-right:4px}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--sub);cursor:pointer;max-width:420px}
+.pill b{color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12.5px}
+main{max-width:1240px;margin:0 auto;padding:24px}
+.btn{border:1px solid var(--line);background:var(--panel);padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--sub)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--bad)}
+.btn.small{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.toolbar{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.toolbar h2{margin:0;font-size:18px;font-weight:650}
+.count{color:var(--sub);font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:14px}
+.card-top{display:flex;gap:12px;align-items:flex-start}
+.icon{width:42px;height:42px;border-radius:9px;background:var(--muted-bg);display:grid;place-items:center;flex:none}
+.card h3{margin:0;font-size:15px;font-weight:650}
+.sub{color:var(--sub);font-size:12.5px}
+.chip{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--muted-bg);color:var(--sub);font-size:12px;margin-right:4px}
+.chip.exp{background:var(--warn-bg);color:var(--warn)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.t-good{background:var(--good-bg);color:var(--good)}.t-bad{background:var(--bad-bg);color:var(--bad)}
+.t-warn{background:var(--warn-bg);color:var(--warn)}.t-info{background:var(--info-bg);color:var(--info)}
+.t-muted{background:var(--muted-bg);color:var(--muted)}
+.hint{font-size:12.5px;padding:8px 10px;border-radius:8px;background:var(--info-bg);color:var(--info)}
+.hint.bad{background:var(--bad-bg);color:var(--bad)}.hint.warn{background:var(--warn-bg);color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:var(--bg);border-radius:8px;padding:8px 10px}
+.stat .v{font-size:16px;font-weight:650}.stat .l{font-size:11.5px;color:var(--sub)}
+.strip{display:flex;flex-wrap:wrap;gap:3px}
+.strip i{width:12px;height:12px;border-radius:3px;background:var(--muted-bg);border:1px solid var(--line)}
+.strip i.up{background:var(--good);border-color:var(--good)}
+.strip i.poe{box-shadow:inset 0 0 0 2px #f5b400}
+.strip i.off{background:transparent;border-style:dashed}
+.actions{display:flex;gap:8px;align-items:center}
+.menu{position:relative}
+.menu-list{position:absolute;right:0;top:calc(100% + 4px);background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:180px;padding:4px;z-index:10;display:none}
+.menu.open .menu-list{display:block}
+.menu-list button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;cursor:pointer}
+.menu-list button:hover{background:var(--bg)}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius);padding:48px;text-align:center;color:var(--sub)}
+.empty h3{color:var(--ink);margin:0 0 6px}
+dialog{border:0;border-radius:14px;padding:0;background:var(--panel);color:var(--ink);width:min(560px,94vw);box-shadow:0 24px 64px rgba(0,0,0,.25)}
+dialog.wide{width:min(1100px,96vw)}
+dialog::backdrop{background:rgba(10,14,20,.45)}
+.dlg-h{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.dlg-h h3{margin:0;font-size:16px}
+.dlg-b{padding:20px 22px;max-height:72vh;overflow:auto}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--line)}
+.x{border:0;background:none;font-size:20px;cursor:pointer;color:var(--sub);margin-left:auto}
+label{display:block;font-weight:550;margin:14px 0 6px;font-size:13px}
+label:first-child{margin-top:0}
+input[type=text],input[type=password],input[type=url],select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.help{font-size:12px;color:var(--sub);margin-top:5px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.result{margin-top:12px;padding:12px;border-radius:8px;font-size:13px}
+.result.ok{background:var(--good-bg)}.result.err{background:var(--bad-bg);color:var(--bad)}
+.panel{display:flex;gap:6px;padding:14px;background:#2b3038;border-radius:10px;overflow-x:auto;margin-bottom:16px}
+.panel .col{display:grid;grid-template-rows:auto auto;gap:6px}
+.port{width:34px;height:30px;border-radius:5px;background:#454c57;border:2px solid #5a626e;display:grid;place-items:center;font-size:10.5px;color:#c7ccd4;cursor:default;position:relative}
+.port.up{background:#1f9d55;border-color:#36c06e;color:#fff}
+.port.disabled{background:#2b3038;border-style:dashed}
+.port.sfp{border-radius:3px;width:38px}
+.port.poe::after{content:"⚡";position:absolute;top:-8px;right:-6px;font-size:11px}
+.port.uplink{outline:2px solid #3b8bff;outline-offset:1px}
+.panel .gap{width:14px}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--sub);margin-bottom:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tabs button{border:0;background:none;padding:8px 12px;cursor:pointer;color:var(--sub);border-bottom:2px solid transparent;font-weight:550}
+.tabs button.on{color:var(--accent);border-color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--sub);font-size:12px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line)}
+td.mono,.mono{font-family:var(--mono);font-size:12.5px}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.kv div{background:var(--bg);border-radius:8px;padding:10px}
+.kv .l{font-size:11.5px;color:var(--sub)}.kv .v{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+#login{max-width:360px;margin:12vh auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px}
+#login h1{font-size:18px;margin:0 0 4px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:8px;font-size:13px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.err-text{color:var(--bad);font-size:13px;margin-top:10px;min-height:1em}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <h1><img src="/static/logo.svg" alt="" class="logo"> SwitchBridge</h1>
+  <p class="sub">Sign in to manage switch adoption.</p>
+  <form id="login-form">
+    <label for="lp">Password</label>
+    <input id="lp" type="password" autocomplete="current-password" autofocus>
+    <div class="err-text" id="login-err"></div>
+    <button class="btn primary" style="width:100%;margin-top:8px">Sign in</button>
+  </form>
+  <p class="help">The password is in <span class="mono">/data/web-password</span> on the server.</p>
+</div>
+
+<div id="app" hidden>
+<header>
+  <h1><img src="/static/logo.svg" alt="" class="logo"> SwitchBridge <span class="ver" id="ver"></span></h1>
+  <div class="spacer"></div>
+  <div class="pill" id="ctrl-pill" title="UniFi controller inform URL">Controller <b id="ctrl-url">not set</b></div>
+  <button class="btn small" id="logout">Sign out</button>
+</header>
+<main>
+  <div class="toolbar">
+    <h2>Switches <span class="count" id="count"></span></h2>
+    <div class="spacer"></div>
+    <button class="btn" id="discover">Discover</button>
+    <button class="btn primary" id="add">+ Add switch</button>
+  </div>
+  <div id="list"></div>
+</main>
+</div>
+
+<dialog id="dlg-ctrl">
+  <form method="dialog" id="ctrl-form">
+    <div class="dlg-h"><h3>UniFi controller</h3><button class="x" value="cancel" formnovalidate>×</button></div>
+    <div class="dlg-b">
+      <label for="ctrl-in">Inform URL</label>
+      <input id="ctrl-in" type="url" placeholder="http://192.0.2.1:8080/inform" required>
+      <div class="help">The address of the UniFi Network application, as UniFi devices use it:
+        <span class="mono">http://&lt;gateway-or-controller-ip&gt;:8080/inform</span>.</div>
+      <div class="err-text" id="ctrl-err"></div>
+    </div>
+    <div class="dlg-f"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="ctrl-save" value="save">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-dev">
+  <form method="dialog" id="dev-form" autocomplete="off">
+    <div class="dlg-h"><h3 id="dev-title">Add switch</h3><button class="x" value="cancel" formnovalidate>×</button></div>
+    <div class="dlg-b">
+      <div class="row">
+        <div><label for="f-host">Switch address</label><input id="f-host" type="text" placeholder="192.0.2.4" required></div>
+        <div><label for="f-user">Username</label><input id="f-user" type="text" value="admin" required></div>
+      </div>
+      <label for="f-pass">Password</label>
+      <input id="f-pass" type="password" autocomplete="new-password" placeholder="">
+      <div class="help" id="pass-help">Stored on the server with owner-only access. It is never shown again.</div>
+      <div style="margin-top:12px"><button type="button" class="btn small" id="f-test">Test connection</button></div>
+      <div id="test-result"></div>
+      <label for="f-name">Name in UniFi</label>
+      <input id="f-name" type="text" placeholder="office-switch" required>
+      <label for="f-profile">Show in UniFi as</label>
+      <select id="f-profile"></select>
+      <div class="help" id="profile-help"></div>
+      <div class="row">
+        <div><label for="f-uplink">Uplink port(s)</label><input id="f-uplink" type="text" placeholder="e.g. 25"><div class="help">Port(s) towards your router/UniFi switch. Their MACs are not shown as clients.</div></div>
+        <div><label for="f-ip">IP shown in UniFi</label><input id="f-ip" type="text" placeholder="same as switch address"></div>
+      </div>
+      <label for="f-firmware">Firmware shown in UniFi</label><input id="f-firmware" type="text" placeholder="automatic">
+      <div class="help">Leave empty: clicking Update in UniFi finishes at once and the switch then shows as up to date. Or type the latest version UniFi offers.</div>
+      <label for="f-control">UniFi control (PoE power-cycle, port VLAN / profile)</label>
+      <select id="f-control">
+        <option value="observe">Observe — record what UniFi sends, change nothing</option>
+        <option value="apply">Apply — make the changes on the Hikvision switch</option>
+        <option value="off">Off — ignore UniFi changes</option>
+      </select>
+      <div class="help">Port profile changes are applied only when you change them in UniFi after adoption. UniFi's default profile pushed at adoption is never applied, and uplink ports are never changed.</div>
+      <div class="err-text" id="dev-err"></div>
+    </div>
+    <div class="dlg-f"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="dev-save" value="save">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-disc" class="wide">
+  <div class="dlg-h"><div><h3>Discover devices</h3><div class="sub" id="disc-sub">Hikvision devices (SADP and switch web API) and UniFi controllers on the local network.</div></div><button class="x" onclick="$('#dlg-disc').close()">×</button></div>
+  <div class="dlg-b">
+    <div class="row" style="align-items:end;margin-bottom:14px">
+      <div><label for="disc-net">Network</label><input id="disc-net" type="text" placeholder="auto (this server's /24)"></div>
+      <div><button class="btn primary" id="disc-run">Scan</button></div>
+    </div>
+    <div id="disc-body"><p class="sub">Click Scan. It takes about 10 seconds.</p></div>
+  </div>
+</dialog>
+
+<dialog id="dlg-detail" class="wide">
+  <div class="dlg-h"><div><h3 id="d-title"></h3><div class="sub" id="d-sub"></div></div><span id="d-badge"></span><button class="x" id="d-close">×</button></div>
+  <div class="dlg-b" id="d-body"></div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let state = {devices: [], profiles: [], controller: {}}, editing = null, detailId = null, detailTab = "ports", timer;
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {credentials: "same-origin", ...opts,
+    headers: {"Content-Type": "application/json", "X-Requested-With": "switchbridge", ...(opts.headers || {})}});
+  if (res.status === 401 && path !== "/api/login") { showLogin(); throw new Error("Login required"); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(data.error || res.statusText); e.status = res.status; throw e; }
+  return data;
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2600); }
+function showLogin() { clearInterval(timer); $("#app").hidden = true; $("#login").hidden = false; $("#lp").focus(); }
+function fmtAge(s) { if (s == null) return "—"; if (s < 60) return Math.round(s) + "s ago"; if (s < 3600) return Math.round(s/60) + "m ago"; return Math.round(s/3600) + "h ago"; }
+function fmtBytes(n) { if (!n) return "0 B"; const u = ["B","KB","MB","GB","TB"]; let i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return n.toFixed(i ? 1 : 0) + " " + u[i]; }
+function fmtUptime(s) { if (!s) return "—"; const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60); return (d ? d+"d " : "") + h + "h " + m + "m"; }
+const badge = a => `<span class="badge t-${esc(a.tone)}">${esc(a.label)}</span>`;
+const profileOf = name => state.profiles.find(p => p.name === name) || {display: name};
+
+$("#login-form").onsubmit = async e => {
+  e.preventDefault(); $("#login-err").textContent = "";
+  try { await api("/api/login", {method: "POST", body: JSON.stringify({password: $("#lp").value})}); $("#lp").value = ""; start(); }
+  catch (err) { $("#login-err").textContent = err.message; }
+};
+$("#logout").onclick = async () => { await api("/api/logout", {method: "POST"}).catch(() => {}); showLogin(); };
+
+async function refresh() {
+  try { state = await api("/api/overview"); } catch { return; }
+  $("#ctrl-url").textContent = state.controller.inform_url || "not set";
+  $("#ver").textContent = state.version ? `v${state.version}` : "";
+  $("#count").textContent = state.devices.length ? `(${state.devices.length})` : "";
+  renderList();
+  if (detailId && $("#dlg-detail").open) loadDetail();
+}
+
+function renderList() {
+  const list = $("#list");
+  if (!state.controller.inform_url) {
+    list.innerHTML = `<div class="empty"><h3>Connect your UniFi controller first</h3><p>Set the inform URL so the switches can appear in UniFi Network.</p><button class="btn primary" onclick="openCtrl()">Set controller</button></div>`;
+    return;
+  }
+  if (!state.devices.length) {
+    list.innerHTML = `<div class="empty"><h3>No switches yet</h3><p>Add a Hikvision switch to show it in UniFi Network.</p><button class="btn primary" onclick="openDevice()">+ Add switch</button></div>`;
+    return;
+  }
+  list.innerHTML = `<div class="grid">${state.devices.map(card).join("")}</div>`;
+}
+
+function card(d) {
+  const p = d.profile_info, a = d.adoption, sw = d.switch || {};
+  const hintCls = a.tone === "bad" ? "hint bad" : a.tone === "warn" ? "hint warn" : "hint";
+  return `<div class="card" data-id="${esc(d.id)}">
+    <div class="card-top">
+      <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h.01M9 12h.01M12 12h.01M15 12h.01M18 12h.01"/></svg></div>
+      <div style="flex:1;min-width:0">
+        <h3>${esc(d.name)}</h3>
+        <div class="sub mono">${esc(d.host)}${sw.model ? " · " + esc(sw.model) : ""}</div>
+      </div>
+      ${badge(a)}
+    </div>
+    <div><span class="chip">UniFi: ${esc(p.display)}</span>${p.validated ? "" : '<span class="chip exp">experimental</span>'}</div>
+    ${a.hint ? `<div class="${hintCls}">${esc(a.hint)}</div>` : ""}
+    <div class="stats">
+      <div class="stat"><div class="v">${d.ports_total ? `${d.ports_up}/${d.ports_total}` : "—"}</div><div class="l">Ports up</div></div>
+      <div class="stat"><div class="v">${d.clients ?? "—"}</div><div class="l">Clients</div></div>
+      <div class="stat"><div class="v">${d.poe_power_w != null ? d.poe_power_w + " W" : "—"}</div><div class="l">PoE</div></div>
+      <div class="stat"><div class="v">${fmtAge(d.last_inform_age)}</div><div class="l">Check-in</div></div>
+    </div>
+    <div class="actions">
+      <button class="btn small" onclick="openDetail('${esc(d.id)}')">Details</button>
+      <button class="btn small" onclick="openDevice('${esc(d.id)}')">Edit</button>
+      <div class="spacer"></div>
+      <div class="menu"><button class="btn small" onclick="toggleMenu(event)">•••</button>
+        <div class="menu-list">
+          <button onclick="act('${esc(d.id)}','restart')">Restart</button>
+          <button onclick="act('${esc(d.id)}','${d.enabled ? "disable" : "enable"}')">${d.enabled ? "Disable" : "Enable"}</button>
+          <button onclick="resetAdoption('${esc(d.id)}')">Reset adoption…</button>
+          <button class="danger" style="color:var(--bad)" onclick="removeDevice('${esc(d.id)}')">Remove…</button>
+        </div></div>
+    </div>
+  </div>`;
+}
+
+function toggleMenu(e) { e.stopPropagation(); const m = e.target.closest(".menu"); const was = m.classList.contains("open"); document.querySelectorAll(".menu.open").forEach(x => x.classList.remove("open")); if (!was) m.classList.add("open"); }
+document.addEventListener("click", () => document.querySelectorAll(".menu.open").forEach(x => x.classList.remove("open")));
+
+async function act(id, action) {
+  try { await api(`/api/devices/${id}/${action}`, {method: "POST"}); toast("Done"); refresh(); } catch (e) { toast(e.message); }
+}
+async function resetAdoption(id) {
+  const d = state.devices.find(x => x.id === id);
+  if (!confirm(`Reset adoption for "${d.name}"?\n\nFirst remove ("Forget") the device in UniFi Network. It will then appear again as ready to adopt.`)) return;
+  act(id, "reset-adoption");
+}
+async function removeDevice(id) {
+  const d = state.devices.find(x => x.id === id);
+  if (!confirm(`Remove "${d.name}" from this manager?\n\nIt stops reporting to UniFi. Also "Forget" it in UniFi Network. The stored password is deleted.`)) return;
+  try { await api(`/api/devices/${id}`, {method: "DELETE"}); toast("Removed"); refresh(); } catch (e) { toast(e.message); }
+}
+
+/* controller */
+function openCtrl() { $("#ctrl-in").value = state.controller.inform_url || ""; $("#ctrl-err").textContent = ""; $("#dlg-ctrl").showModal(); }
+$("#ctrl-pill").onclick = openCtrl;
+$("#ctrl-form").onsubmit = async e => {
+  if (e.submitter?.value !== "save") return;
+  e.preventDefault();
+  const body = {inform_url: $("#ctrl-in").value.trim()};
+  try { await api("/api/controller", {method: "PUT", body: JSON.stringify(body)}); }
+  catch (err) {
+    if (err.status === 409 && confirm(err.message)) {
+      try { await api("/api/controller", {method: "PUT", body: JSON.stringify({...body, confirm_reset: true})}); }
+      catch (e2) { $("#ctrl-err").textContent = e2.message; return; }
+    } else { $("#ctrl-err").textContent = err.message; return; }
+  }
+  $("#dlg-ctrl").close(); toast("Controller saved"); refresh();
+};
+
+/* device form */
+function fillProfiles(selected, rec) {
+  const opts = state.profiles.map(p => {
+    const tag = p.name === rec?.recommended ? " — recommended" : p.name === rec?.fallback ? " — tested fallback" : "";
+    return `<option value="${esc(p.name)}" ${p.name === selected ? "selected" : ""}>${esc(p.display)} (${p.ports} ports${p.poe_ports ? ", PoE" : ""})${p.validated ? "" : " · experimental"}${tag}</option>`;
+  });
+  $("#f-profile").innerHTML = opts.join("");
+  profileHelp();
+}
+function profileHelp() {
+  const p = profileOf($("#f-profile").value);
+  $("#profile-help").textContent = p.validated
+    ? "Tested: adoption confirmed with a real UniFi controller. PoE details are not shown with this model."
+    : "Experimental: shows PoE per port, but adoption has not been confirmed on every controller version. If adoption fails, use the tested fallback.";
+}
+$("#f-profile").onchange = profileHelp;
+
+function openDevice(id) {
+  editing = id ? state.devices.find(d => d.id === id) : null;
+  $("#dev-title").textContent = editing ? `Edit ${editing.name}` : "Add switch";
+  $("#f-host").value = editing?.host || ""; $("#f-host").disabled = !!editing?.emulated_mac;
+  $("#f-user").value = editing?.user || "admin";
+  $("#f-pass").value = ""; $("#f-pass").placeholder = editing?.has_password ? "•••••••• (unchanged)" : "";
+  $("#pass-help").textContent = editing ? "Leave empty to keep the stored password." : "Stored on the server with owner-only access. It is never shown again.";
+  $("#f-name").value = editing?.name || "";
+  $("#f-uplink").value = editing?.uplink_ports || "";
+  $("#f-ip").value = editing?.device_ip || "";
+  $("#f-firmware").value = editing?.firmware || "";
+  $("#f-control").value = editing?.control || "observe";
+  const rec = editing?.hik_model ? state.hikvision_models[editing.hik_model] : null;
+  fillProfiles(editing?.profile || "usw-pro24-experimental", rec);
+  $("#f-profile").disabled = !!editing?.emulated_mac;
+  $("#test-result").innerHTML = ""; $("#dev-err").textContent = "";
+  $("#dev-form").dataset.model = editing?.hik_model || "";
+  $("#dlg-dev").showModal();
+}
+$("#add").onclick = () => openDevice();
+
+$("#f-test").onclick = async () => {
+  const btn = $("#f-test"); btn.disabled = true; btn.textContent = "Testing…"; $("#test-result").innerHTML = "";
+  try {
+    const r = await api("/api/test", {method: "POST", body: JSON.stringify({
+      host: $("#f-host").value.trim(), user: $("#f-user").value.trim(), password: $("#f-pass").value, id: editing?.id})});
+    if (!r.ok) { $("#test-result").innerHTML = `<div class="result err"><b>Couldn't log in:</b> ${esc(r.hint)} <span class="mono">(${esc(r.code)}${r.switch_code ? ", " + esc(r.switch_code) : ""})</span></div>`; return; }
+    $("#test-result").innerHTML = `<div class="result ok"><b>Connected.</b> ${esc(r.name)} · ${esc(r.model)} · ${esc(r.ports)} ports · firmware ${esc(r.firmware)}${r.poe_budget_w ? " · PoE budget " + esc(r.poe_budget_w) + " W" : ""}<br>Recommended UniFi model: <b>${esc(profileOf(r.recommended).display)}</b></div>`;
+    if (!$("#f-name").value) $("#f-name").value = r.name || "";
+    if (!editing?.emulated_mac) fillProfiles(r.recommended, r);
+    $("#dev-form").dataset.model = r.model || "";
+  } catch (e) { $("#test-result").innerHTML = `<div class="result err">${esc(e.message)}</div>`; }
+  finally { btn.disabled = false; btn.textContent = "Test connection"; }
+};
+
+$("#dev-form").onsubmit = async e => {
+  if (e.submitter?.value !== "save") return;
+  e.preventDefault();
+  const body = {name: $("#f-name").value.trim(), host: $("#f-host").value.trim(), user: $("#f-user").value.trim(),
+    profile: $("#f-profile").value, uplink_ports: $("#f-uplink").value.trim(), device_ip: $("#f-ip").value.trim() || null, control: $("#f-control").value, firmware: $("#f-firmware").value.trim() || null};
+  if ($("#f-pass").value) body.password = $("#f-pass").value;
+  if ($("#dev-form").dataset.model) body.hik_model = $("#dev-form").dataset.model.split("(")[0];
+  try {
+    await api(editing ? `/api/devices/${editing.id}` : "/api/devices", {method: editing ? "PUT" : "POST", body: JSON.stringify(body)});
+    $("#f-pass").value = ""; $("#dlg-dev").close(); toast(editing ? "Saved" : "Switch added — watch for it in UniFi Network"); refresh();
+  } catch (err) { $("#dev-err").textContent = err.message; }
+};
+
+/* detail */
+async function openDetail(id) { detailId = id; detailTab = "ports"; $("#d-body").innerHTML = '<p class="sub">Loading…</p>'; $("#dlg-detail").showModal(); loadDetail(); }
+$("#d-close").onclick = () => { $("#dlg-detail").close(); detailId = null; };
+async function loadDetail() {
+  let d; try { d = await api(`/api/devices/${detailId}`); } catch { return; }
+  const sw = d.switch || {}, p = d.profile_info;
+  $("#d-title").textContent = d.name;
+  $("#d-sub").textContent = `${d.host}${sw.model ? " · " + sw.model : ""} → UniFi ${p.display}`;
+  $("#d-badge").innerHTML = badge(d.adoption);
+  const byIdx = Object.fromEntries((d.ports || []).map(x => [x.port_idx, x]));
+  const copper = p.ports - (p.ports > 8 ? 2 : 0);
+  let cols = "";
+  for (let i = 1; i <= copper; i += 2) cols += `<div class="col">${portEl(byIdx[i], i)}${portEl(byIdx[i+1], i+1)}</div>`;
+  if (p.ports > copper) { cols += '<div class="gap"></div>'; for (let i = copper + 1; i <= p.ports; i += 2) cols += `<div class="col">${portEl(byIdx[i], i, true)}${i+1 <= p.ports ? portEl(byIdx[i+1], i+1, true) : ""}</div>`; }
+  const hint = d.adoption.hint ? `<div class="${d.adoption.tone === "bad" ? "hint bad" : d.adoption.tone === "warn" ? "hint warn" : "hint"}" style="margin-bottom:14px">${esc(d.adoption.hint)}</div>` : "";
+  const srcErr = d.source_error ? `<div class="hint bad" style="margin-bottom:14px">Switch: ${esc(d.source_error.hint)} <span class="mono">(${esc(d.source_error.code)}${d.source_error.switch_code ? ", " + esc(d.source_error.switch_code) : ""})</span></div>` : "";
+  const ctl = d.control_last ? `<div class="hint" style="margin-bottom:14px">Last UniFi action (${esc(d.control_last.mode)}): <b>${esc(d.control_last.action)}</b>${d.control_last.port ? " · port " + esc(d.control_last.port) : ""}${d.control_last.reason ? " · " + esc(d.control_last.reason) : ""} · ${new Date(d.control_last.time * 1000).toLocaleTimeString()}</div>` : "";
+  const tabs = {ports: "Ports", clients: `Clients (${d.client_list?.length || 0})`, lldp: `Neighbors (${d.neighbor_list?.length || 0})`, activity: "Activity"};
+  $("#d-body").innerHTML = `${hint}${srcErr}${ctl}
+    <div class="kv">
+      <div><div class="l">Emulated UniFi MAC</div><div class="v mono">${esc(d.emulated_mac || "—")}</div></div>
+      <div><div class="l">Switch firmware</div><div class="v">${esc(sw.firmware || "—")}</div></div>
+      <div><div class="l">Switch uptime</div><div class="v">${fmtUptime(sw.uptime)}</div></div>
+      <div><div class="l">Last check-in with UniFi</div><div class="v">${fmtAge(d.last_inform_age)}</div></div>
+    </div>
+    <div class="legend"><span>🟩 link up</span><span>⬛ no link</span><span>⚡ PoE on</span><span style="color:#3b8bff">▢ uplink</span></div>
+    <div class="panel">${cols}</div>
+    <div class="tabs">${Object.entries(tabs).map(([k, v]) => `<button class="${k === detailTab ? "on" : ""}" onclick="detailTab='${k}';loadDetail()">${esc(v)}</button>`).join("")}</div>
+    <div>${detailTable(d)}</div>`;
+}
+function portEl(x, i, sfp) {
+  if (!x) return `<div class="port disabled ${sfp ? "sfp" : ""}" title="Port ${i}: not reported">${i}</div>`;
+  const cls = ["port", sfp && "sfp", x.up && "up", !x.enabled && "disabled", x.poe_enabled && x.poe_power_w > 0 && "poe", x.is_uplink && "uplink"].filter(Boolean).join(" ");
+  const t = `${x.name}: ${x.up ? (x.speed_mbps ? x.speed_mbps + " Mbps" : "up") : "down"}${x.poe_power_w ? ` · PoE ${x.poe_power_w} W` : ""} · ↓${fmtBytes(x.rx_bytes)} ↑${fmtBytes(x.tx_bytes)}`;
+  return `<div class="${cls}" title="${esc(t)}">${i}</div>`;
+}
+function detailTable(d) {
+  if (detailTab === "ports") return `<table><tr><th>#</th><th>Name</th><th>Status</th><th>Speed</th><th>PoE</th><th>Received</th><th>Sent</th><th></th></tr>${(d.ports || []).map(x =>
+    `<tr><td>${x.port_idx}${x.is_uplink ? " ↑" : ""}</td><td>${esc(x.name)}</td><td>${x.enabled ? (x.up ? "Up" : "Down") : "Disabled"}</td><td>${x.speed_mbps ? x.speed_mbps + " Mbps" + (x.full_duplex === false ? " half" : "") : "—"}</td><td>${x.poe_enabled == null ? "—" : x.poe_enabled ? (x.poe_power_w || 0) + " W" : "Off"}</td><td>${fmtBytes(x.rx_bytes)}</td><td>${fmtBytes(x.tx_bytes)}</td><td style="white-space:nowrap">${portButtons(d, x)}</td></tr>`).join("")}</table>`;
+  if (detailTab === "clients") return (d.client_list || []).length ? `<table><tr><th>MAC</th><th>Port</th><th>VLAN</th><th>Seen for</th></tr>${d.client_list.map(c =>
+    `<tr><td class="mono">${esc(c.mac)}</td><td>${esc(c.interface || c.port_idx)}</td><td>${esc(c.vlan ?? "—")}</td><td>${fmtUptime(c.observed_uptime_seconds)}</td></tr>`).join("")}</table><p class="help">IP addresses and names come from your UniFi gateway once the switch is adopted.</p>` : '<p class="sub">No wired clients reported.</p>';
+  if (detailTab === "lldp") return (d.neighbor_list || []).length ? `<table><tr><th>Local port</th><th>Neighbor MAC</th><th>Neighbor port</th><th>Name</th></tr>${d.neighbor_list.map(n =>
+    `<tr><td>${esc(n.interfaces?.[0] || n.port_idx)}</td><td class="mono">${esc(n.mac || "—")}</td><td>${esc(n.remote_port || "—")}</td><td>${esc(n.identity || "—")}</td></tr>`).join("")}</table>` : '<p class="sub">No LLDP neighbors. Enable LLDP on the switch to show links in the UniFi topology.</p>';
+  return (d.events || []).length ? `<table><tr><th>Time</th><th>Event</th><th>Details</th></tr>${d.events.slice().reverse().map(e => {
+    const {time, event, ...rest} = e; delete rest.device_id;
+    return `<tr><td>${new Date(time * 1000).toLocaleTimeString()}</td><td>${esc(event)}</td><td class="mono">${esc(Object.entries(rest).map(([k, v]) => `${k}=${typeof v === "object" ? JSON.stringify(v) : v}`).join(" ")).slice(0, 300)}</td></tr>`;}).join("")}</table>` : '<p class="sub">No activity yet.</p>';
+}
+
+function portButtons(d, x) {
+  const b = [];
+  if (x.poe_enabled != null) {
+    if (x.poe_enabled) b.push(`<button class="btn small" onclick="portAct('${esc(d.id)}',${x.port_idx},'power-cycle')">Power-cycle</button>`);
+    b.push(`<button class="btn small" onclick="portAct('${esc(d.id)}',${x.port_idx},'poe',{enabled:${!x.poe_enabled}})">PoE ${x.poe_enabled ? "off" : "on"}</button>`);
+  }
+  if (!x.is_uplink) b.push(`<button class="btn small" onclick="editVlan('${esc(d.id)}',${x.port_idx})">VLAN</button>`);
+  return b.join(" ");
+}
+async function portAct(id, port, action, body) {
+  const label = action === "power-cycle" ? `Power-cycle port ${port}? The device on it loses power for about 5 seconds.`
+    : action === "poe" ? `Turn PoE ${body.enabled ? "on" : "off"} on port ${port}?` : "";
+  if (label && !confirm(label)) return;
+  toast(action === "power-cycle" ? "Power-cycling…" : "Applying…");
+  try { await api(`/api/devices/${id}/ports/${port}/${action}`, {method: "POST", body: JSON.stringify(body || {})}); toast("Done"); setTimeout(loadDetail, 1500); }
+  catch (e) { toast(e.message); }
+}
+async function editVlan(id, port) {
+  let info; try { info = await api(`/api/devices/${id}/vlans`); } catch (e) { toast(e.message); return; }
+  const cur = (info.ports || []).find(r => +r.portID === port) || {};
+  const curText = cur.VLANType === "access" ? `access, VLAN ${cur.accessMode?.VLANID}` : cur.VLANType ? `trunk, native ${cur.trunkMode?.pVid}, allowed ${cur.trunkMode?.VLANIDList}` : "unknown";
+  const spec = prompt(`Port ${port} is now: ${curText}
+Existing VLANs: ${info.vlans.join(", ")}
+
+Enter the new setting:
+  access 20          (untagged VLAN 20)
+  trunk 1 20,30      (native 1, tagged 20 and 30)`, "");
+  if (!spec) return;
+  const m = spec.trim().match(/^(access|trunk)\s+(\d{1,4})(?:\s+([\d,\s-]+))?$/i);
+  if (!m) { toast("Format: access 20  or  trunk 1 20,30"); return; }
+  portAct(id, port, "vlan", {mode: m[1].toLowerCase(), pvid: +m[2], vlans: (m[3] || "").split(/[,\s]+/).filter(Boolean).map(Number)});
+}
+
+/* discovery */
+$("#discover").onclick = () => { $("#dlg-disc").showModal(); };
+$("#disc-run").onclick = runDiscovery;
+let lastDisc = null;
+async function runDiscovery() {
+  const btn = $("#disc-run"); btn.disabled = true; btn.textContent = "Scanning…";
+  $("#disc-body").innerHTML = '<p class="sub">Scanning the network…</p>';
+  try {
+    lastDisc = await api("/api/discover", {method: "POST", body: JSON.stringify({network: $("#disc-net").value.trim() || null})});
+    renderDiscovery();
+  } catch (e) { $("#disc-body").innerHTML = `<div class="result err">${esc(e.message)}</div>`; }
+  finally { btn.disabled = false; btn.textContent = "Scan"; }
+}
+function renderDiscovery() {
+  const r = lastDisc;
+  $("#disc-sub").textContent = `Scanned ${r.network || "local network"} in ${r.seconds}s.`;
+  const ctrl = r.controllers.length ? `<table><tr><th>Address</th><th>Device</th><th>MAC</th><th>Inform URL</th><th></th></tr>${r.controllers.map(c =>
+    `<tr><td class="mono">${esc(c.ip)}</td><td>${esc(c.model || c.hostname || "UniFi console")}</td><td class="mono">${esc(c.mac || "—")}</td><td class="mono">${esc(c.inform_url)}</td><td>${c.current ? '<span class="badge t-good">In use</span>' : `<button class="btn small" onclick="useController('${esc(c.inform_url)}')">Use as controller</button>`}</td></tr>`).join("")}</table>
+    ${r.controllers.length > 1 ? '<p class="help">More than one console answers. Use the one whose UniFi Network app manages your devices (UniFi Network → Settings → System shows its address).</p>' : ""}`
+    : '<p class="sub">No UniFi controller found. Enter the inform URL by hand in Controller settings.</p>';
+  const hik = r.hikvision.length ? `<table><tr><th>Address</th><th>Model</th><th>Type</th><th>Firmware</th><th>MAC</th><th></th></tr>${r.hikvision.map(h => {
+    const action = h.added_as ? '<span class="badge t-good">Added</span>'
+      : h.supported ? `<button class="btn small primary" onclick="addDiscovered('${esc(h.ip)}')">Add</button>`
+      : '<span class="badge t-muted">Not a switch</span>';
+    return `<tr><td class="mono">${esc(h.ip)}</td><td>${esc(h.model || "Hikvision switch")}${h.supported && h.recommended ? `<div class="help">→ ${esc(profileOf(h.recommended).display)}</div>` : ""}</td><td>${esc(h.kind)}</td><td>${esc(h.firmware || "—")}</td><td class="mono">${esc(h.mac || "—")}</td><td>${action}</td></tr>`;}).join("")}</table>`
+    : '<p class="sub">No Hikvision devices answered.</p>';
+  const uni = r.unifi_devices.length ? `<table><tr><th>Address</th><th>Model</th><th>Name</th><th>Firmware</th></tr>${r.unifi_devices.map(u =>
+    `<tr><td class="mono">${esc(u.ip)}</td><td>${esc(u.model || u.model_short || "—")}</td><td>${esc(u.hostname || "—")}</td><td>${esc(u.firmware || "—")}</td></tr>`).join("")}</table>`
+    : '<p class="sub">No UniFi devices answered the discovery probe (adopted devices often stay silent).</p>';
+  $("#disc-body").innerHTML = `<h4>UniFi controllers</h4>${ctrl}<h4 style="margin-top:22px">Hikvision devices</h4>${hik}<h4 style="margin-top:22px">Other UniFi devices</h4>${uni}`;
+}
+async function useController(url) {
+  try { await api("/api/controller", {method: "PUT", body: JSON.stringify({inform_url: url})}); }
+  catch (e) {
+    if (e.status === 409 && confirm(e.message)) await api("/api/controller", {method: "PUT", body: JSON.stringify({inform_url: url, confirm_reset: true})});
+    else { toast(e.message); return; }
+  }
+  toast("Controller set"); await refresh(); renderDiscovery2();
+}
+function renderDiscovery2() { if (lastDisc) { lastDisc.controllers.forEach(c => c.current = c.inform_url === state.controller.inform_url); renderDiscovery(); } }
+function addDiscovered(ip) {
+  const h = lastDisc.hikvision.find(x => x.ip === ip);
+  $("#dlg-disc").close(); openDevice();
+  $("#f-host").value = h.ip;
+  if (h.recommended) fillProfiles(h.recommended, h);
+  if (h.model) $("#dev-form").dataset.model = h.model;
+  $("#test-result").innerHTML = `<div class="result ok">Found by discovery: ${esc(h.model || "Hikvision switch")}${h.firmware ? " · firmware " + esc(h.firmware) : ""}. Enter the password and click Test connection.</div>`;
+  $("#f-pass").focus();
+}
+
+async function start() {
+  $("#login").hidden = true; $("#app").hidden = false;
+  await refresh(); clearInterval(timer); timer = setInterval(refresh, 5000);
+}
+api("/api/overview").then(start).catch(() => {});
+</script>
+</body>
+</html>
