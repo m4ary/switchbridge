@@ -1,0 +1,27 @@
+name: Traffic counts
+# Saves clone and visit counts for the README badges (GitHub keeps only 14 days).
+# Needs the TRAFFIC_TOKEN secret: fine-grained token, this repository, Administration: read.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: traffic
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update counts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+        run: |
+          if [ -z "$TRAFFIC_TOKEN" ]; then
+            echo "::warning::TRAFFIC_TOKEN is not set; badge counts were not updated"
+            exit 0
+          fi
+          # Fetched through the API: a checkout would count as a clone.
+          gh api -H "Accept: application/vnd.github.raw" \
+            "repos/$GITHUB_REPOSITORY/contents/scripts/traffic.py" > traffic.py
+          python3 traffic.py "$GITHUB_REPOSITORY"
