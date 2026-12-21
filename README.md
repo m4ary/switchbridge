@@ -8,13 +8,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/m4ary/switchbridge/releases"><img src="https://img.shields.io/github/v/release/m4ary/switchbridge?sort=semver&label=release" alt="Release"></a>
-  <a href="https://github.com/m4ary/switchbridge/actions/workflows/ci.yml"><img src="https://github.com/m4ary/switchbridge/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/m4ary/switchbridge/pkgs/container/switchbridge"><img src="https://img.shields.io/badge/ghcr.io-switchbridge-2496ed?logo=docker&logoColor=white" alt="Container image"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/m4ary/switchbridge" alt="License"></a>
-</p>
-
-<p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#supported-hardware">Supported hardware</a> ·
   <a href="#how-it-works">How it works</a> ·
