@@ -12,8 +12,6 @@
   <a href="https://github.com/m4ary/switchbridge/actions/workflows/ci.yml"><img src="https://github.com/m4ary/switchbridge/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/m4ary/switchbridge/pkgs/container/switchbridge"><img src="https://img.shields.io/badge/ghcr.io-switchbridge-2496ed?logo=docker&logoColor=white" alt="Container image"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/m4ary/switchbridge" alt="License"></a>
-  <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fm4ary%2Fswitchbridge%2Ftraffic%2Fclones.json" alt="Clones">
-  <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fm4ary%2Fswitchbridge%2Ftraffic%2Fviews.json" alt="Visits">
 </p>
 
 <p align="center">
