@@ -12,6 +12,7 @@ exactly like the CLI/fleet mode. The UI never returns stored passwords or adopti
 
 import asyncio
 import collections
+import hashlib
 import hmac
 import ipaddress
 import json
@@ -102,6 +103,19 @@ class Config(BaseModel):
 def hostname_for(name: str) -> str:
     slug = re.sub(r"[^A-Za-z0-9-]+", "-", name).strip("-")[:63]
     return slug or "hikvision-switch"
+
+
+def shown_ip(device: DeviceConfig) -> str:
+    """IPv4 address reported to UniFi for the emulated switch.
+
+    UniFi also sees the physical switch as a client on its real address. Reporting that
+    address for the emulated MAC too raises "Multiple devices are using the same IP address",
+    so the default is a stable per-device address from 198.18.0.0/15 (RFC 2544, never on a LAN).
+    """
+    if device.device_ip and device.device_ip != device.host:
+        return device.device_ip
+    digest = int.from_bytes(hashlib.sha256(device.id.encode()).digest()[:4])
+    return str(ipaddress.IPv4Address("198.18.0.0") + 1 + digest % (2**17 - 2))
 
 
 class Worker:
@@ -202,7 +216,7 @@ class Manager:
         return Settings(
             inform_url=self.config.controller.inform_url,
             state_dir=self.states / device.id,
-            device_ip=device.device_ip or device.host,
+            device_ip=shown_ip(device),
             hostname=hostname_for(device.name),
             profile=device.profile,
             telemetry_source="hikvision",
@@ -265,6 +279,7 @@ class Manager:
         )
         result = device.model_dump() | {
             "profile_info": profile_info(device.profile),
+            "shown_ip": shown_ip(device),
             "has_password": (self.secrets / device.id).exists(),
             "adoption": adoption,
             "emulated_mac": state.mac if state else None,

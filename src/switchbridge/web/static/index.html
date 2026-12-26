@@ -175,7 +175,7 @@ td.mono,.mono{font-family:var(--mono);font-size:12.5px}
       <div class="help" id="profile-help"></div>
       <div class="row">
         <div><label for="f-uplink">Uplink port(s)</label><input id="f-uplink" type="text" placeholder="e.g. 25"><div class="help">Port(s) towards your router/UniFi switch. Their MACs are not shown as clients.</div></div>
-        <div><label for="f-ip">IP shown in UniFi</label><input id="f-ip" type="text" placeholder="same as switch address"></div>
+        <div><label for="f-ip">IP shown in UniFi</label><input id="f-ip" type="text" placeholder="automatic"><div class="help">Leave empty, or type an unused IP. Using the switch's own address makes UniFi report a duplicate IP.</div></div>
       </div>
       <label for="f-firmware">Firmware shown in UniFi</label><input id="f-firmware" type="text" placeholder="automatic">
       <div class="help">Leave empty: clicking Update in UniFi finishes at once and the switch then shows as up to date. Or type the latest version UniFi offers.</div>
@@ -356,6 +356,7 @@ function openDevice(id) {
   $("#f-name").value = editing?.name || "";
   $("#f-uplink").value = editing?.uplink_ports || "";
   $("#f-ip").value = editing?.device_ip || "";
+  $("#f-ip").placeholder = editing?.shown_ip ? `automatic (${editing.shown_ip})` : "automatic";
   $("#f-firmware").value = editing?.firmware || "";
   $("#f-control").value = editing?.control || "observe";
   const rec = editing?.hik_model ? state.hikvision_models[editing.hik_model] : null;

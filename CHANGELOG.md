@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- The web manager no longer reports the physical switch's IP for the emulated switch, which
+  made UniFi raise "Multiple devices are using the same IP address". The default is now a
+  stable per-device placeholder address; **IP shown in UniFi** still overrides it.
+
 ## 1.0.0
 
 First SwitchBridge release.

@@ -1,3 +1,4 @@
+import ipaddress
 import json
 
 import httpx
@@ -5,7 +6,7 @@ import pytest
 from aiohttp.test_utils import TestClient, TestServer
 from test_hikvision import WritableSwitch
 
-from switchbridge.web.app import adoption_status, build_app
+from switchbridge.web.app import MANAGER, DeviceConfig, adoption_status, build_app, shown_ip
 
 H = {"X-Requested-With": "switchbridge"}
 
@@ -130,3 +131,26 @@ def test_adoption_labels():
         adoption_status(**base | {"source_error": "timeout"}, phase="exchanging", age=5)["key"]
         == "switch-error"
     )
+
+
+def test_shown_ip_never_duplicates_the_physical_switch():
+    def device(device_id="switcher", **fields):
+        return DeviceConfig(id=device_id, name="Switcher", host="192.0.2.4", **fields)
+
+    automatic = shown_ip(device())
+    assert ipaddress.IPv4Address(automatic) in ipaddress.IPv4Network("198.18.0.0/15")
+    assert shown_ip(device()) == automatic  # stable across restarts
+    assert shown_ip(device("other")) != automatic
+    # A stored copy of the switch address is the same mistake.
+    assert shown_ip(device(device_ip="192.0.2.4")) == automatic
+    assert shown_ip(device(device_ip="192.0.2.250")) == "192.0.2.250"
+
+
+async def test_emulator_settings_use_shown_ip(client):
+    device = DeviceConfig(id="switcher", name="Switcher", host="192.0.2.4")
+    manager = client.app[MANAGER]
+    manager.config.controller.inform_url = "http://192.0.2.1:8080/inform"
+    settings = manager.settings(device)
+    assert settings.hik_host == "192.0.2.4"
+    assert settings.device_ip == shown_ip(device) != settings.hik_host
+    assert manager.status(device)["shown_ip"] == settings.device_ip
