@@ -18,10 +18,10 @@ classifiers = [
 ]
 requires-python = ">=3.12"
 license = "MIT"
-dependencies = ["aiohttp>=3.11,<4", "cryptography>=44,<47", "httpx>=0.28,<0.30", "pydantic>=2.10,<3"]
+dependencies = ["aiohttp>=3.11,<4", "cryptography>=44,<52", "httpx>=0.28,<0.30", "pydantic>=2.10,<3"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.3,<10", "pytest-asyncio>=0.25,<2", "ruff>=0.11,<1", "pycryptodome>=3.21,<4"]
+dev = ["pytest>=8.3,<10", "pytest-asyncio>=0.25,<2", "ruff>=0.11,<1", "pycryptodome>=3.21,<5"]
 
 [project.urls]
 Homepage = "https://github.com/m4ary/switchbridge"
