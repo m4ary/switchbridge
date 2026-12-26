@@ -38,6 +38,8 @@ from switchbridge.vendors.hikvision.api import HikvisionAPI, HikvisionError
 log = logging.getLogger("switchbridge.web.app")
 STATIC = Path(__file__).with_name("static")
 SESSION_TTL = 12 * 3600
+# UniFi sets the check-in interval (about 60-80 s once adopted): allow two missed check-ins.
+CHECKIN_FRESH = 180
 
 
 class Auth:
@@ -343,7 +345,7 @@ def adoption_status(
             "bad",
             "Check the inform URL and that port 8080 is reachable.",
         )
-    fresh = age is not None and age < 60
+    fresh = age is not None and age < CHECKIN_FRESH
     if phase == "factory":
         if fresh:
             return s(
