@@ -1,11 +1,17 @@
 # Changelog
 
-## Unreleased
+## 1.0.1
 
 ### Fixed
 - The web manager no longer reports the physical switch's IP for the emulated switch, which
   made UniFi raise "Multiple devices are using the same IP address". The default is now a
   stable per-device placeholder address; **IP shown in UniFi** still overrides it.
+- An adopted switch no longer shows as offline between normal UniFi check-ins, which can be
+  more than a minute apart. The limit is now 3 minutes.
+
+### Changed
+- Updated dependencies (httpx 0.29, pydantic 2.14.4) and GitHub Actions.
+- Dependabot groups its updates into one pull request per ecosystem.
 
 ## 1.0.0
 

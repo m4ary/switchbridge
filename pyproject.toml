@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "switchbridge"
-version = "1.0.0"
+version = "1.0.1"
 description = "Show Hikvision and MikroTik switches in UniFi Network as UniFi switches"
 readme = "README.md"
 keywords = ["unifi", "hikvision", "mikrotik", "routeros", "switch", "poe", "homelab"]

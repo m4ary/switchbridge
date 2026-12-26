@@ -126,6 +126,8 @@ def test_adoption_labels():
     )
     assert adoption_status(**base, phase="factory", age=5)["key"] == "pending"
     assert adoption_status(**base, phase="exchanging", age=5)["key"] == "connected"
+    # UniFi itself asks for check-ins more than a minute apart.
+    assert adoption_status(**base, phase="exchanging", age=80)["key"] == "connected"
     assert adoption_status(**base, phase="exchanging", age=500)["key"] == "offline"
     assert (
         adoption_status(**base | {"source_error": "timeout"}, phase="exchanging", age=5)["key"]
