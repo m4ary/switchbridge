@@ -36,6 +36,7 @@ The password is stored only in `/data/secrets/<id>` (mode 0600) inside the data 
 | UniFi field | Hikvision source |
 |---|---|
 | Model, name, firmware | profile model; `GetSwitchSumInfo.deviceName`; firmware hold (see below) |
+| IP address | a placeholder in 198.18.0.0/15, or **IP shown in UniFi**; never the switch's own address |
 | Uptime | `GetSwitchSumInfo.deviceUpTime` |
 | Port up, speed, duplex, enabled | `SearchPortStatus`: `lnkSta`, `rate`, `dx`, `en` |
 | Port bytes and packets | `SearchPortStatistics`: `recvBytes`, `sendBytes`, `recvPackets`, `sendPackets` |
@@ -90,4 +91,5 @@ There is no UniFi firmware to install, so the emulator reports a version UniFi a
 | `access-denied` or no answer | Add the host to the switch management access list |
 | `authentication-failed`, then a wait | Wrong password; fix it in the edit form, retry after the back-off |
 | *Ready to adopt* never appears | Wrong controller inform URL, or port 8080 blocked to the controller |
+| UniFi: *Multiple devices are using the same IP address* | Update SwitchBridge, or set **IP shown in UniFi** to an unused address: the emulated switch was reporting the physical switch's IP |
 | Adopted, then *offline* | The switch is not answering; see the card's switch error |
