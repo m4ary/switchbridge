@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 RUN --mount=type=secret,id=build_ca \
     if [ -f /run/secrets/build_ca ]; then export PIP_CERT=/run/secrets/build_ca; fi; \
@@ -11,7 +11,7 @@ RUN --mount=type=secret,id=build_ca \
     if [ -f /run/secrets/build_ca ]; then export SSL_CERT_FILE=/run/secrets/build_ca; fi; \
     uv sync --frozen --no-dev --no-editable --system-certs
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 RUN groupadd --gid 10001 emulator && useradd --uid 10001 --gid emulator --no-create-home emulator \
     && mkdir /state /data && chown emulator:emulator /state /data
 WORKDIR /app
